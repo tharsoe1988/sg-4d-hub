@@ -2,8 +2,8 @@ name: Auto Update SG 4D Results
 
 on:
   schedule:
-    # 11:00 UTC = 19:00 SGT (Wed, Sat, Sun)
-    - cron: '0 11 * * 0,3,6'
+    # 11:30 UTC = 18:30 SGT, 12:30 UTC = 20:30 SGT (Wed, Sat, Sun)
+    - cron: '30 11,12 * * 0,3,6'
   workflow_dispatch:
 
 permissions:
