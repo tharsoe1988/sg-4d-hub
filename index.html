@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="SG 4D & TOTO" />
   <meta name="author" content="THARSOE" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -18,11 +18,6 @@
     html, body {
       margin: 0;
       padding: 0;
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
       width: 100%;
       height: 100%;
       height: 100dvh;
@@ -31,36 +26,41 @@
       font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
       overflow: hidden;
       overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      min-height: 100dvh;
     }
     .hub-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      position: relative;
+      flex-shrink: 0;
+      width: 100%;
       z-index: 50;
-      background: linear-gradient(90deg, rgba(6, 16, 34, 0.96) 0%, rgba(12, 29, 58, 0.95) 50%, rgba(6, 16, 34, 0.96) 100%);
+      background: linear-gradient(90deg, #061022 0%, #0c1d3a 50%, #061022 100%);
       border-bottom: 1px solid rgba(255,255,255,0.16);
-      padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
       padding-left: calc(env(safe-area-inset-left, 0px) + 12px) !important;
       padding-right: calc(env(safe-area-inset-right, 0px) + 12px) !important;
       padding-bottom: 6px !important;
     }
     .hub-main {
-      position: fixed;
-      top: var(--hub-bar-h, 64px);
-      left: 0;
-      right: 0;
-      bottom: var(--hub-nav-h, 68px);
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
       padding: 0 !important;
       margin: 0 !important;
       gap: 0 !important;
       background: #f1f5f9;
     }
     .hub-bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      position: relative;
+      flex-shrink: 0;
+      width: 100%;
       z-index: 50;
       background: linear-gradient(180deg, rgba(6, 16, 34, 0.94) 0%, rgba(9, 22, 46, 0.98) 100%);
       border-top: 1px solid rgba(255,255,255,0.16);
@@ -159,6 +159,9 @@
       transform: scale(0.94);
     }
     .hub-pane {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
       transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
       transform-origin: center top;
     }
@@ -175,6 +178,7 @@
       display: block;
       width: 100%;
       height: 100%;
+      min-height: 0;
       background: #f1f5f9;
     }
   
@@ -193,7 +197,7 @@
     </div>
   </header>
 
-  <main id="hubContainer" class="hub-main flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 grid-rows-2 lg:grid-rows-1 gap-0 bg-[#f1f5f9] p-0">
+  <main id="hubContainer" class="hub-main flex-1 min-h-0 grid grid-cols-1 grid-rows-1 gap-0 bg-[#f1f5f9] p-0">
     <section id="pane4d" class="relative min-h-0 overflow-hidden border-0 rounded-none">
       <iframe id="frame4d" title="Singapore 4D Smart-Query Engine"></iframe>
     </section>
@@ -388,16 +392,33 @@
     function syncHubLayout() {
       const bar = document.querySelector(".hub-bar");
       if (bar) {
-        document.documentElement.style.setProperty("--hub-bar-h", `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+        const h = Math.ceil(bar.getBoundingClientRect().height);
+        if (h > 0) document.documentElement.style.setProperty("--hub-bar-h", `${h}px`);
       }
       const bnav = document.querySelector(".hub-bottom-nav");
       if (bnav) {
-        document.documentElement.style.setProperty("--hub-nav-h", `${Math.ceil(bnav.getBoundingClientRect().height)}px`);
+        const nh = Math.ceil(bnav.getBoundingClientRect().height);
+        if (nh > 0) document.documentElement.style.setProperty("--hub-nav-h", `${nh}px`);
       }
     }
     syncHubLayout();
+    requestAnimationFrame(syncHubLayout);
+    setTimeout(syncHubLayout, 120);
+    setTimeout(syncHubLayout, 450);
+    setTimeout(syncHubLayout, 1000);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { syncHubLayout(); positionLiquidIndicator(btns[activeMode], true); });
+    }
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(syncHubLayout);
+      const barEl = document.querySelector(".hub-bar");
+      const navEl = document.querySelector(".hub-bottom-nav");
+      if (barEl) ro.observe(barEl);
+      if (navEl) ro.observe(navEl);
+    }
     window.addEventListener("load", syncHubLayout);
     window.addEventListener("resize", syncHubLayout);
+    window.addEventListener("orientationchange", () => setTimeout(syncHubLayout, 150));
 
     window.addEventListener("resize", () => positionLiquidIndicator(btns[activeMode], true));
 
