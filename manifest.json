@@ -1,0 +1,12 @@
+{
+  "name": "SG 4D & TOTO Hub",
+  "short_name": "4D & TOTO",
+  "description": "Singapore 4D, Pair-Swap, Method Calc, Card Builder & TOTO Tracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061022",
+  "theme_color": "#061022",
+  "lang": "my"
+}
