@@ -5,8 +5,9 @@ import urllib.request
 from datetime import datetime, timezone, timedelta
 
 URLS = [
-    "https://www.singaporepools.com.sg/DataFileArchive/Lottery/Output/fourd_result_top_draws_en.html",
     "https://www.singaporepools.com.sg/en/product/pages/4d_results.aspx",
+    "https://www.singaporepools.com.sg/ch/product/Pages/4d_results.aspx",
+    "https://www.singaporepools.com.sg/DataFileArchive/Lottery/Output/fourd_result_top_draws_en.html",
 ]
 
 MONTHS = {
@@ -34,7 +35,6 @@ def strip_tags(html):
     return re.sub(r"\s+", " ", text).strip()
 
 def parse_latest_draw(text):
-    # Match: "Sat, 19 Dec 2026 ... Draw No. 5576 ... 1st Prize 6324 ... 2nd Prize 2825 ... 3rd Prize 1999"
     m_draw = re.search(
         r"(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})[^#]{0,80}?Draw\s*No\.?\s*(\d{4})",
         text,
@@ -50,31 +50,40 @@ def parse_latest_draw(text):
     day = m_draw.group(1).zfill(2)
     mon = MONTHS[m_draw.group(2).lower()]
     yr = m_draw.group(3)
-    draw_no = m_draw.group(4)
+    draw_no = int(m_draw.group(4))
     date_label = f"{yr}-{mon}-{day} (#{draw_no})"
 
-    return [
+    return draw_no, [
         {"code": m_1.group(1), "date": date_label, "tier": "1st"},
         {"code": m_2.group(1), "date": date_label, "tier": "2nd"},
         {"code": m_3.group(1), "date": date_label, "tier": "3rd"},
     ]
 
 def main():
+    best_draw_no = -1
     latest = None
+    best_url = None
+
     for url in URLS:
         try:
             html = fetch_html(url)
             text = strip_tags(html)
-            latest = parse_latest_draw(text)
-            if latest:
-                print(f"Fetched latest draw from {url}: {latest[0]['date']}")
-                break
+            parsed = parse_latest_draw(text)
+            if parsed:
+                draw_no, rows = parsed
+                print(f"Found #{draw_no} at {url}")
+                if draw_no > best_draw_no:
+                    best_draw_no = draw_no
+                    latest = rows
+                    best_url = url
         except Exception as exc:
             print(f"Failed {url}: {exc}")
 
     if not latest:
         print("Could not parse latest 4D draw; keeping existing results.json.")
         return
+
+    print(f"Selected latest draw #{best_draw_no} from {best_url}: {latest[0]['date']}")
 
     path = "results.json"
     if os.path.exists(path):
@@ -83,10 +92,7 @@ def main():
     else:
         existing = []
 
-    target_date = latest[0]["date"]
-    draw_tag = re.search(r"#(\d+)", target_date)
-    tag_str = f"#{draw_tag.group(1)}" if draw_tag else target_date
-
+    tag_str = f"#{best_draw_no}"
     if any(tag_str in str(r.get("date", "")) for r in existing):
         print(f"Draw {tag_str} already exists in results.json. Nothing to update.")
         return
