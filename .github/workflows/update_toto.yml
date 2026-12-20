@@ -1,0 +1,37 @@
+name: Auto Update SG TOTO Results
+
+on:
+  schedule:
+    # 11:30 UTC = 19:30 SGT, 12:30 UTC = 20:30 SGT (Mon, Thu)
+    - cron: '30 11,12 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch latest TOTO results
+        run: python3 scripts/update_toto.py
+
+      - name: Commit updated toto_results.json
+        run: |
+          if [ -n "$(git status --porcelain toto_results.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add toto_results.json
+            git commit -m "Auto-update Singapore TOTO results"
+            git push
+          else
+            echo "No new TOTO draw results."
+          fi
