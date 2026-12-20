@@ -718,9 +718,16 @@
         if (!res.ok) return false;
         const data = await res.json();
         if (!Array.isArray(data) || data.length === 0) return false;
-        const latest = data[data.length - 1] && (data[data.length - 1].date || "");
-        const first = data[0] && (data[0].date || "");
-        syncState.fourD = formatShortDate(latest || first) || `${data.length}p`;
+        let newestMs = -1, newestStr = "";
+        for (const item of data) {
+          const ds = item && item.date ? String(item.date) : "";
+          const m1 = ds.match(/(\d{4})-(\d{2})-(\d{2})/);
+          const m2 = ds.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+          const ms = m1 ? new Date(+m1[1], +m1[2]-1, +m1[3]).getTime()
+                   : m2 ? new Date(+m2[3], +m2[2]-1, +m2[1]).getTime() : 0;
+          if (ms > newestMs) { newestMs = ms; newestStr = ds; }
+        }
+        syncState.fourD = formatShortDate(newestStr || (data[0] && data[0].date)) || `${data.length}p`;
         updateSyncBadge();
         const payload = { type: "SG4D_SYNC_RECORDS", source: "remote", records: data };
         if (frame4d && frame4d.contentWindow) frame4d.contentWindow.postMessage(payload, "*");
@@ -742,8 +749,16 @@
         if (!res.ok) return false;
         const data = await res.json();
         if (!Array.isArray(data) || data.length === 0) return false;
-        const latest = data[0] && (data[0].date || "");
-        syncState.toto = formatShortDate(latest) || `${data.length}p`;
+        let newestMs = -1, newestStr = "";
+        for (const item of data) {
+          const ds = item && item.date ? String(item.date) : "";
+          const m1 = ds.match(/(\d{4})-(\d{2})-(\d{2})/);
+          const m2 = ds.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+          const ms = m1 ? new Date(+m1[1], +m1[2]-1, +m1[3]).getTime()
+                   : m2 ? new Date(+m2[3], +m2[2]-1, +m2[1]).getTime() : 0;
+          if (ms > newestMs) { newestMs = ms; newestStr = ds; }
+        }
+        syncState.toto = formatShortDate(newestStr || (data[0] && data[0].date)) || `${data.length}p`;
         updateSyncBadge();
         if (frameToto && frameToto.contentWindow) {
           frameToto.contentWindow.postMessage({ type: "SGTOTO_SYNC_DRAWS", draws: data }, "*");
