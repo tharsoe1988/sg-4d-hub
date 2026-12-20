@@ -2,7 +2,7 @@ name: Auto Update SG TOTO Results
 
 on:
   schedule:
-    # 11:30 UTC = 19:30 SGT, 12:30 UTC = 20:30 SGT (Mon, Thu)
+    # 11:30 UTC = 18:30 SGT, 12:30 UTC = 20:30 SGT (Mon, Thu)
     - cron: '30 11,12 * * 1,4'
   workflow_dispatch:
 
