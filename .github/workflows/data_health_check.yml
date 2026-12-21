@@ -1,0 +1,42 @@
+name: Data Health Check & Sort
+
+on:
+  push:
+    paths:
+      - "results.json"
+      - "toto_results.json"
+      - "validate_json_data.py"
+  schedule:
+    # Daily check at 19:15 SGT (11:15 UTC) after Singapore Pools draws
+    - cron: "15 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate-and-sort:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate, deduplicate, and sort JSON archives
+        run: python3 validate_json_data.py --results results.json --toto toto_results.json --fix
+
+      - name: Commit cleaned archives if changed
+        run: |
+          if [ -n "$(git status --porcelain results.json toto_results.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add results.json toto_results.json
+            git commit -m "chore: validate, deduplicate, and sort 4D/TOTO archives"
+            git push
+          else
+            echo "No formatting or deduplication changes needed."
+          fi
