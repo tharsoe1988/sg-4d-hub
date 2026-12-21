@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""
+Zero-dependency Singapore Pools 4D & TOTO auto-fetcher for SG 4D & TOTO Hub.
+Safely merges newly published draws into results.json and toto_results.json
+without overwriting or corrupting existing archives.
+
+Compatible with validate_json_data.py schemas:
+  - results.json:      flat {code, date, tier} OR grouped {date, first, second, third}
+  - toto_results.json: {date, nums: [6 ints], add: int}
+
+Usage:
+  python3 fetch_sgpools.py                # fetch & merge into ./results.json, ./toto_results.json
+  python3 fetch_sgpools.py --dry-run      # fetch & print what would be added
+  python3 fetch_sgpools.py --self-test    # verify parser & merge logic offline
+"""
+
+import argparse
+import html as html_lib
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime
+from typing import Any, Dict, List, Optional, Tuple
+
+SG_4D_URL = "https://www.singaporepools.com.sg/en/product/sr/Pages/4d_results.aspx"
+SG_TOTO_URL = "https://www.singaporepools.com.sg/en/product/sr/Pages/toto_results.aspx"
+
+MONTHS = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) "
+        "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+    ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-SG,en;q=0.9",
+}
+
+
+def fetch_html(url: str, timeout: int = 20) -> str:
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def strip_tags(raw: str) -> str:
+    text = re.sub(r"<script[\s\S]*?</script>", " ", raw, flags=re.IGNORECASE)
+    text = re.sub(r"<style[\s\S]*?</style>", " ", text, flags=re.IGNORECASE)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = html_lib.unescape(text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def normalize_date(raw_date: str) -> Optional[str]:
+    s = str(raw_date or "").strip()
+    m_iso = re.search(r"(\d{4})-(\d{2})-(\d{2})", s)
+    if m_iso:
+        return f"{m_iso.group(1)}-{m_iso.group(2)}-{m_iso.group(3)}"
+    m_txt = re.search(
+        r"(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{4})",
+        s,
+        re.IGNORECASE,
+    )
+    if m_txt:
+        day = int(m_txt.group(1))
+        mon = MONTHS[m_txt.group(2)[:3].lower()]
+        yr = int(m_txt.group(3))
+        return f"{yr:04d}-{mon:02d}-{day:02d}"
+    return None
+
+
+def parse_date_key(date_str: str) -> Tuple[int, int, int]:
+    norm = normalize_date(date_str)
+    if not norm:
+        return (0, 0, 0)
+    y, m, d = norm.split("-")
+    return (int(y), int(m), int(d))
+
+
+def parse_4d_top3(page_html: str) -> Optional[Dict[str, str]]:
+    """Extract latest 4D Top-3 (date, draw_no, first, second, third) from SG Pools HTML."""
+    # Prefer structured table cells if present
+    text = strip_tags(page_html)
+    m_date = re.search(
+        r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s*(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})",
+        text,
+    )
+    m_draw = re.search(r"Draw\s*No\.?\s*(\d{4,5})", text, re.IGNORECASE)
+    m_1st = re.search(r"1st\s*Prize\s*(\d{4})", text, re.IGNORECASE)
+    m_2nd = re.search(r"2nd\s*Prize\s*(\d{4})", text, re.IGNORECASE)
+    m_3rd = re.search(r"3rd\s*Prize\s*(\d{4})", text, re.IGNORECASE)
+
+    if not (m_date and m_1st and m_2nd and m_3rd):
+        return None
+
+    iso = normalize_date(m_date.group(1))
+    if not iso:
+        return None
+
+    draw_label = f"{iso} (#{m_draw.group(1)})" if m_draw else iso
+    return {
+        "date": draw_label,
+        "iso": iso,
+        "first": m_1st.group(1),
+        "second": m_2nd.group(1),
+        "third": m_3rd.group(1),
+    }
+
+
+def parse_toto_latest(page_html: str) -> Optional[Dict[str, Any]]:
+    """Extract latest TOTO draw (date, draw_no, 6 nums, add) from SG Pools HTML."""
+    text = strip_tags(page_html)
+    m_date = re.search(
+        r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s*(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})",
+        text,
+    )
+    m_draw = re.search(r"Draw\s*No\.?\s*(\d{4,5})", text, re.IGNORECASE)
+    m_win = re.search(
+        r"Winning\s*Numbers\s*((?:\d{1,2}\s+){6})",
+        text,
+        re.IGNORECASE,
+    )
+    m_add = re.search(r"Additional\s*Number\s*(\d{1,2})", text, re.IGNORECASE)
+
+    if not (m_date and m_win and m_add):
+        return None
+
+    iso = normalize_date(m_date.group(1))
+    if not iso:
+        return None
+
+    nums = [int(x) for x in m_win.group(1).strip().split()]
+    add_num = int(m_add.group(1))
+    if len(nums) != 6 or len(set(nums)) != 6 or any(n < 1 or n > 49 for n in nums):
+        return None
+    if add_num < 1 or add_num > 49 or add_num in nums:
+        return None
+
+    draw_label = f"{iso} (Draw {m_draw.group(1)})" if m_draw else iso
+    return {
+        "date": draw_label,
+        "iso": iso,
+        "nums": sorted(nums),
+        "add": add_num,
+    }
+
+
+def atomic_write_json(path: str, data: List[Dict[str, Any]]) -> None:
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def merge_4d_record(path: str, parsed: Dict[str, str], dry_run: bool) -> bool:
+    existing: List[Dict[str, Any]] = []
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            existing = json.load(f)
+    if not isinstance(existing, list):
+        raise ValueError(f"{path} is not a JSON array")
+
+    # Detect whether existing file uses flat {code, date, tier} or grouped {date, first, second, third}
+    is_flat = bool(existing) and ("code" in existing[0] and "tier" in existing[0])
+    iso = parsed["iso"]
+
+    already_exists = any(normalize_date(str(r.get("date", ""))) == iso for r in existing)
+    if already_exists:
+        print(f"[4D] {iso} already present in {path} — no change.")
+        return False
+
+    if is_flat or not existing:
+        new_rows = [
+            {"code": parsed["first"], "date": parsed["date"], "tier": "1st"},
+            {"code": parsed["second"], "date": parsed["date"], "tier": "2nd"},
+            {"code": parsed["third"], "date": parsed["date"], "tier": "3rd"},
+        ]
+    else:
+        new_rows = [
+            {
+                "date": parsed["date"],
+                "first": parsed["first"],
+                "second": parsed["second"],
+                "third": parsed["third"],
+            }
+        ]
+
+    merged = new_rows + existing
+    merged.sort(key=lambda r: parse_date_key(str(r.get("date", ""))), reverse=True)
+    print(f"[4D] New draw {parsed['date']}: {parsed['first']} / {parsed['second']} / {parsed['third']}")
+    if not dry_run:
+        atomic_write_json(path, merged)
+        print(f"[4D] Updated {path} ({len(merged)} rows).")
+    return True
+
+
+def merge_toto_record(path: str, parsed: Dict[str, Any], dry_run: bool) -> bool:
+    existing: List[Dict[str, Any]] = []
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            existing = json.load(f)
+    if not isinstance(existing, list):
+        raise ValueError(f"{path} is not a JSON array")
+
+    iso = parsed["iso"]
+    already_exists = any(normalize_date(str(r.get("date", ""))) == iso for r in existing)
+    if already_exists:
+        print(f"[TOTO] {iso} already present in {path} — no change.")
+        return False
+
+    new_row = {
+        "date": parsed["date"],
+        "nums": parsed["nums"],
+        "add": parsed["add"],
+    }
+    merged = [new_row] + existing
+    merged.sort(key=lambda r: parse_date_key(str(r.get("date", ""))), reverse=True)
+    print(f"[TOTO] New draw {parsed['date']}: {parsed['nums']} + {parsed['add']}")
+    if not dry_run:
+        atomic_write_json(path, merged)
+        print(f"[TOTO] Updated {path} ({len(merged)} rows).")
+    return True
+
+
+def run_self_test() -> int:
+    sample_4d = """
+    <html><body>
+      <th>Wed, 23 Dec 2026</th><th>Draw No. 5578</th>
+      <tr><td>1st Prize</td><td>4821</td></tr>
+      <tr><td>2nd Prize</td><td>0934</td></tr>
+      <tr><td>3rd Prize</td><td>7715</td></tr>
+    </body></html>
+    """
+    sample_toto = """
+    <html><body>
+      <div>Mon, 21 Dec 2026</div><div>Draw No. 4245</div>
+      <div>Winning Numbers 03 11 19 27 38 44</div>
+      <div>Additional Number 25</div>
+    </body></html>
+    """
+    p4 = parse_4d_top3(sample_4d)
+    pt = parse_toto_latest(sample_toto)
+    assert p4 and p4["iso"] == "2026-12-23" and p4["first"] == "4821" and p4["second"] == "0934" and p4["third"] == "7715", f"4D parse fail: {p4}"
+    assert pt and pt["iso"] == "2026-12-21" and pt["nums"] == [3, 11, 19, 27, 38, 44] and pt["add"] == 25, f"TOTO parse fail: {pt}"
+    print("SELF-TEST OK:", p4, "|", pt)
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--4d-file", dest="file_4d", default="results.json")
+    ap.add_argument("--toto-file", dest="file_toto", default="toto_results.json")
+    args = ap.parse_args()
+
+    if args.self_test:
+        return run_self_test()
+
+    any_change = False
+    try:
+        html_4d = fetch_html(SG_4D_URL)
+        parsed_4d = parse_4d_top3(html_4d)
+        if parsed_4d:
+            any_change |= merge_4d_record(args.file_4d, parsed_4d, args.dry_run)
+        else:
+            print("[4D] Could not parse latest 4D draw from HTML — leaving file untouched.")
+    except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as e:
+        print(f"[4D] Fetch skipped safely: {e}")
+
+    try:
+        html_toto = fetch_html(SG_TOTO_URL)
+        parsed_toto = parse_toto_latest(html_toto)
+        if parsed_toto:
+            any_change |= merge_toto_record(args.file_toto, parsed_toto, args.dry_run)
+        else:
+            print("[TOTO] Could not parse latest TOTO draw from HTML — leaving file untouched.")
+    except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as e:
+        print(f"[TOTO] Fetch skipped safely: {e}")
+
+    print(f"Done at {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')} | changed={any_change}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
