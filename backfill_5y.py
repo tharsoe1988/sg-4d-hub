@@ -141,6 +141,30 @@ def parse_4d_csv(csv_text: str, min_year: int) -> List[Dict[str, str]]:
             elif "3rd" in tier_raw or tier_raw == "3" or "third" in tier_raw:
                 rec["third"] = code
         by_iso = {k: v for k, v in by_iso.items() if v["first"] and v["second"] and v["third"]}
+    elif col_date and col_num:
+        # Format: ['draw_number', 'number', 'date'] — rows grouped per draw, first 3 rows are 1st/2nd/3rd
+        grouped: Dict[str, Dict[str, Any]] = {}
+        for row in reader:
+            iso = normalize_date(row.get(col_date, ""))
+            if not iso or int(iso[:4]) < min_year:
+                continue
+            code = pad4(row.get(col_num))
+            if not code:
+                continue
+            draw_no = re.sub(r"\D", "", str(row.get(col_draw, ""))) if col_draw else ""
+            label = f"{iso} (#{draw_no})" if draw_no else iso
+            g = grouped.setdefault(iso, {"date": label, "iso": iso, "nums": []})
+            if len(g["nums"]) < 3:
+                g["nums"].append(code)
+        for iso, g in grouped.items():
+            if len(g["nums"]) == 3:
+                by_iso[iso] = {
+                    "date": g["date"],
+                    "iso": iso,
+                    "first": g["nums"][0],
+                    "second": g["nums"][1],
+                    "third": g["nums"][2],
+                }
     else:
         raise ValueError(f"Unrecognized CSV columns: {reader.fieldnames}")
 
@@ -218,7 +242,16 @@ def run_self_test() -> int:
     )
     res_l = parse_4d_csv(long_csv, 2022)
     assert len(res_l) == 1 and res_l[0]["third"] == "1999", f"long fail: {res_l}"
-    print("SELF-TEST OK:", res_w, "|", res_l)
+    order_csv = (
+        "draw_number,number,date\n"
+        "5577,0707,2026-12-20\n"
+        "5577,9914,2026-12-20\n"
+        "5577,1013,2026-12-20\n"
+        "5577,1648,2026-12-20\n"
+    )
+    res_o = parse_4d_csv(order_csv, 2022)
+    assert len(res_o) == 1 and res_o[0]["first"] == "0707" and res_o[0]["second"] == "9914" and res_o[0]["third"] == "1013", f"order fail: {res_o}"
+    print("SELF-TEST OK:", res_w, "|", res_l, "|", res_o)
     return 0
 
 
