@@ -25,7 +25,10 @@ import urllib.request
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
-SG_4D_URL = "https://www.singaporepools.com.sg/en/product/sr/Pages/4d_results.aspx"
+SG_4D_URLS = [
+    "https://www.singaporepools.com.sg/DataFileArchive/Lottery/Output/fourd_result_top_draws_en.html",
+    "https://www.singaporepools.com.sg/en/product/sr/Pages/4d_results.aspx",
+]
 SG_TOTO_URL = "https://www.singaporepools.com.sg/en/product/sr/Pages/toto_results.aspx"
 
 MONTHS = {
@@ -265,15 +268,27 @@ def main() -> int:
         return run_self_test()
 
     any_change = False
-    try:
-        html_4d = fetch_html(SG_4D_URL)
-        parsed_4d = parse_4d_top3(html_4d)
-        if parsed_4d:
+    parsed_4d = None
+    last_4d_err = None
+    for u4 in SG_4D_URLS:
+        try:
+            html_4d = fetch_html(u4)
+            cand = parse_4d_top3(html_4d)
+            if cand:
+                parsed_4d = cand
+                print(f"[4D] Parsed latest draw from: {u4}")
+                break
+        except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as e:
+            last_4d_err = e
+    if parsed_4d:
+        try:
             any_change |= merge_4d_record(args.file_4d, parsed_4d, args.dry_run)
-        else:
-            print("::warning::[4D] Could not parse latest 4D draw from Singapore Pools HTML — parser check needed.")
-    except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as e:
-        print(f"::warning::[4D] Fetch skipped safely: {e}")
+        except (ValueError, json.JSONDecodeError, OSError) as e:
+            print(f"::warning::[4D] Merge skipped safely: {e}")
+    elif last_4d_err:
+        print(f"::warning::[4D] All 4D endpoints failed safely: {last_4d_err}")
+    else:
+        print("::warning::[4D] Could not parse latest 4D draw from any endpoint — parser check needed.")
 
     try:
         html_toto = fetch_html(SG_TOTO_URL)
