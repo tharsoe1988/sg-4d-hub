@@ -19,12 +19,9 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 CSV_SOURCES = [
-    "https://raw.githubusercontent.com/playingmeow/SingaporePools/main/toto.csv",
-    "https://raw.githubusercontent.com/playingmeow/SingaporePools/main/toto_results.csv",
-    "https://raw.githubusercontent.com/foooooooooooooooooooooooooootw/Singapore-Pools-Dataset/main/toto.csv",
-    "https://raw.githubusercontent.com/foooooooooooooooooooooooooootw/Singapore-Pools-Dataset/main/toto_results.csv",
+    "https://raw.githubusercontent.com/playingmeow/SingaporePools/main/toto_prizes.csv",
+    "https://raw.githubusercontent.com/foooooooooooooooooooooooooootw/Singapore-Pools-Dataset/main/toto_prizes",
 ]
-
 MONTHS = {
     "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
     "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
