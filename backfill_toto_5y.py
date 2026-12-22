@@ -7,6 +7,7 @@ merges & deduplicates safely into toto_results.json, sorts newest-first, and wri
 """
 
 import argparse
+import ast
 import csv
 import io
 import json
@@ -22,6 +23,7 @@ CSV_SOURCES = [
     "https://raw.githubusercontent.com/playingmeow/SingaporePools/main/toto_prizes.csv",
     "https://raw.githubusercontent.com/foooooooooooooooooooooooooootw/Singapore-Pools-Dataset/main/toto_prizes",
 ]
+
 MONTHS = {
     "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
     "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
@@ -63,6 +65,18 @@ def download_csv(timeout: int = 30) -> Tuple[str, str]:
     raise RuntimeError(f"All TOTO CSV sources failed: {last_err}")
 
 
+def extract_packed_nums(raw: Any) -> List[int]:
+    s = str(raw or "").strip()
+    if s.startswith("[") and s.endswith("]"):
+        try:
+            parsed = ast.literal_eval(s)
+            if isinstance(parsed, (list, tuple)):
+                return [int(re.sub(r"\D", "", str(x))) for x in parsed if re.sub(r"\D", "", str(x))]
+        except (ValueError, SyntaxError):
+            pass
+    return [int(x) for x in re.findall(r"\d+", s)]
+
+
 def parse_toto_csv(csv_text: str, min_year: int) -> List[Dict[str, Any]]:
     reader = csv.DictReader(io.StringIO(csv_text))
     if not reader.fieldnames:
@@ -72,7 +86,7 @@ def parse_toto_csv(csv_text: str, min_year: int) -> List[Dict[str, Any]]:
     c_draw = next((cols[k] for k in cols if "draw" in k), None)
     c_add = next((cols[k] for k in cols if "add" in k or "bonus" in k), None)
     num_cols = [cols[k] for k in cols if re.match(r"^(?:win(?:ning)?\s*)?(?:num(?:ber)?|n|ball)?\s*[1-6]$", k)]
-    c_packed = next((cols[k] for k in cols if "winning" in k or "numbers" in k), None)
+    c_packed = next((cols[k] for k in cols if "draw" not in k and ("winning" in k or "number" in k or k in ("nums", "balls"))), None)
 
     by_iso: Dict[str, Dict[str, Any]] = {}
     for row in reader:
@@ -80,14 +94,17 @@ def parse_toto_csv(csv_text: str, min_year: int) -> List[Dict[str, Any]]:
         if not iso or int(iso[:4]) < min_year:
             continue
         nums: List[int] = []
+        add_val: Optional[int] = None
         if len(num_cols) >= 6:
             for nc in num_cols[:6]:
                 digits = re.sub(r"\D", "", str(row.get(nc, "")))
                 if digits:
                     nums.append(int(digits))
         elif c_packed:
-            nums = [int(x) for x in re.findall(r"\d+", str(row.get(c_packed, "")))[:6]]
-        add_val = None
+            packed = extract_packed_nums(row.get(c_packed, ""))
+            nums = packed[:6]
+            if len(packed) >= 7:
+                add_val = packed[6]
         if c_add:
             ad = re.sub(r"\D", "", str(row.get(c_add, "")))
             if ad:
@@ -131,15 +148,25 @@ def merge_toto(path: str, draws: List[Dict[str, Any]], dry_run: bool) -> int:
 
 
 def run_self_test() -> int:
-    sample = (
+    sample1 = (
         "draw,date,n1,n2,n3,n4,n5,n6,additional\n"
         "4244,2026-12-17,3,11,19,27,38,44,25\n"
         "3750,2022-01-03,1,8,15,22,30,49,7\n"
         "3200,2019-04-11,2,4,6,8,10,12,14\n"
     )
-    out = parse_toto_csv(sample, 2022)
-    assert len(out) == 2 and out[0]["nums"] == [3, 11, 19, 27, 38, 44] and out[0]["add"] == 25, out
-    print("TOTO SELF-TEST OK:", out)
+    out1 = parse_toto_csv(sample1, 2022)
+    assert len(out1) == 2 and out1[0]["nums"] == [3, 11, 19, 27, 38, 44] and out1[0]["add"] == 25, out1
+
+    sample2 = (
+        'draw_number,number,date\n'
+        '1001,"[\'01\', \'12\', \'27\', \'32\', \'35\', \'39\', \'19\']",0001/01/01\n'
+        '4244,"[\'03\', \'11\', \'19\', \'27\', \'38\', \'44\', \'25\']",2026/12/17\n'
+        '3750,"[\'01\', \'08\', \'15\', \'22\', \'30\', \'49\', \'07\']",2022/01/03\n'
+    )
+    out2 = parse_toto_csv(sample2, 2022)
+    assert len(out2) == 2 and out2[0]["nums"] == [3, 11, 19, 27, 38, 44] and out2[0]["add"] == 25, out2
+    assert out2[1]["nums"] == [1, 8, 15, 22, 30, 49] and out2[1]["add"] == 7, out2
+    print("TOTO SELF-TEST OK:", out2)
     return 0
 
 
@@ -157,7 +184,9 @@ def main() -> int:
     print(f"Downloaded {len(txt):,} bytes from {url} | min_year={min_year}")
     draws = parse_toto_csv(txt, min_year)
     if not draws:
-        print("[debug] 0 TOTO draws matched! First 4 lines:", txt.splitlines()[:4])
+        lines = txt.splitlines()
+        print("[debug] 0 TOTO draws matched! First 3 lines:", lines[:3])
+        print("[debug] Last 3 lines:", lines[-3:])
     merge_toto(args.file, draws, args.dry_run)
     return 0
 
