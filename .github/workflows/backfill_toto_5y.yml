@@ -1,0 +1,47 @@
+name: Backfill 5-Year TOTO History
+
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: 'Number of years to backfill (default: 5)'
+        required: false
+        default: '5'
+
+permissions:
+  contents: write
+
+jobs:
+  backfill-toto:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Backfill real TOTO history into toto_results.json
+        run: python3 backfill_toto_5y.py --years "${{ inputs.years || '5' }}"
+
+      - name: Validate toto_results.json schema
+        run: |
+          if [ -f validate_json_data.py ]; then
+            python3 validate_json_data.py --check
+          else
+            python3 -m json.tool toto_results.json > /dev/null
+          fi
+
+      - name: Commit & push updated toto_results.json
+        run: |
+          if git diff --quiet toto_results.json; then
+            echo "No new historical TOTO draws added."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add toto_results.json
+          git commit -m "chore(data): backfill 5-year TOTO history"
+          git push
