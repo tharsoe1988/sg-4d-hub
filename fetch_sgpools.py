@@ -271,9 +271,9 @@ def main() -> int:
         if parsed_4d:
             any_change |= merge_4d_record(args.file_4d, parsed_4d, args.dry_run)
         else:
-            print("[4D] Could not parse latest 4D draw from HTML — leaving file untouched.")
+            print("::warning::[4D] Could not parse latest 4D draw from Singapore Pools HTML — parser check needed.")
     except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as e:
-        print(f"[4D] Fetch skipped safely: {e}")
+        print(f"::warning::[4D] Fetch skipped safely: {e}")
 
     try:
         html_toto = fetch_html(SG_TOTO_URL)
@@ -281,9 +281,9 @@ def main() -> int:
         if parsed_toto:
             any_change |= merge_toto_record(args.file_toto, parsed_toto, args.dry_run)
         else:
-            print("[TOTO] Could not parse latest TOTO draw from HTML — leaving file untouched.")
+            print("::warning::[TOTO] Could not parse latest TOTO draw from Singapore Pools HTML — parser check needed.")
     except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as e:
-        print(f"[TOTO] Fetch skipped safely: {e}")
+        print(f"::warning::[TOTO] Fetch skipped safely: {e}")
 
     print(f"Done at {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')} | changed={any_change}")
     return 0
