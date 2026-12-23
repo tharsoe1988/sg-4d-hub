@@ -1616,6 +1616,9 @@
         const data = await res.json();
         if (!Array.isArray(data) || data.length === 0) return false;
         window.__sg4dFullDraws = data;
+        if (typeof window.__sg4dApplyFullToLiveBoard === "function" && data[0]) {
+          window.__sg4dApplyFullToLiveBoard(data[0]);
+        }
         const fr = document.getElementById("frameCalc");
         if (fr && fr.contentWindow) {
           try { fr.contentWindow.postMessage({ type: "SG4D_SYNC_FULL_DRAWS", draws: data }, "*"); } catch (e) {}
@@ -3268,6 +3271,23 @@
         modal.classList.remove("open");
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       }
+
+      window.__sg4dApplyFullToLiveBoard = function (dr) {
+        if (!dr || !/^\d{4}$/.test(dr.first || "")) return;
+        const iso = String(dr.iso || dr.date || "").slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+        const updated = {
+          iso,
+          label: fmtSgtLabel(iso),
+          first: dr.first,
+          second: dr.second || "",
+          third: dr.third || "",
+          starter: Array.isArray(dr.st) ? dr.st.filter((x) => /^\d{4}$/.test(String(x))).slice(0, 10) : [],
+          consolation: Array.isArray(dr.con) ? dr.con.filter((x) => /^\d{4}$/.test(String(x))).slice(0, 10) : [],
+        };
+        saveBoard(updated);
+        if (modal.classList.contains("open")) renderBoard(updated);
+      };
 
       window.__openLive4dBoard = function () {
         renderBoard(loadBoard());
