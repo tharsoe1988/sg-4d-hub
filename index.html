@@ -1294,7 +1294,6 @@
           <div id="l4dStatusLabel" class="l4d-status"><span id="l4dDot" class="l4d-dot"></span><span id="l4dStatusText">Auto-poll 30s</span></div>
         </div>
         <div style="display:flex;gap:6px;">
-          <button id="l4dPasteToggleBtn" type="button" class="l4d-icon-btn" title="SG 4D+ Paste" aria-label="Paste">📋</button>
           <button id="l4dCloseBtn" type="button" class="l4d-icon-btn" title="Close" aria-label="Close">×</button>
         </div>
       </div>
@@ -1315,15 +1314,6 @@
           <div id="l4dConsolGrid" class="l4d-sc-card"></div>
         </div>
       </div>
-
-      <div id="l4dPasteBox" class="l4d-paste-box">
-        <textarea id="l4dPasteInput" placeholder="SG 4D+ App ကနေ ကူးလာတဲ့ Result စာသား အကုန် Paste ချပါ..."></textarea>
-        <div style="display:flex;gap:6px;margin-top:6px;">
-          <button id="l4dPasteApplyBtn" type="button" style="flex:1;padding:6px 0;border-radius:8px;border:none;background:#10b981;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">ဘုတ်ထဲ တင်မည်</button>
-          <button id="l4dPasteCancelBtn" type="button" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.28);background:transparent;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">ပိတ်</button>
-        </div>
-      </div>
-
       <div class="l4d-note">ဂဏန်းနှိပ်ရင် Copy ကူးမည် · Result အသစ်တင်တာနဲ့ + Result ထဲ အလိုအလျောက် Update လုပ်ပေးပါမယ်။</div>
     </div>
   </div>
@@ -1725,6 +1715,7 @@
         const doc = frameEl.contentDocument;
         if (!doc || !doc.body) return;
         doc.body.classList.toggle("theme-light", !!isLight);
+        doc.body.classList.toggle("theme-blue", !isLight);
         if (doc.head && !doc.getElementById("hubHidePerTabThemeStyle")) {
           const st = doc.createElement("style");
           st.id = "hubHidePerTabThemeStyle";
@@ -3077,11 +3068,6 @@
       const cnGrid = document.getElementById("l4dConsolGrid");
       const refreshBtn = document.getElementById("l4dRefreshBtn");
       const closeBtn = document.getElementById("l4dCloseBtn");
-      const pasteToggle = document.getElementById("l4dPasteToggleBtn");
-      const pasteBox = document.getElementById("l4dPasteBox");
-      const pasteInput = document.getElementById("l4dPasteInput");
-      const pasteApply = document.getElementById("l4dPasteApplyBtn");
-      const pasteCancel = document.getElementById("l4dPasteCancelBtn");
       let pollTimer = null;
 
       function fmtSgtLabel(isoStr) {
@@ -3258,23 +3244,6 @@
       refreshBtn.addEventListener("click", () => pollRemoteResults(true));
       closeBtn.addEventListener("click", () => closeBoard());
       modal.addEventListener("click", (e) => { if (e.target === modal) closeBoard(); });
-      pasteToggle.addEventListener("click", () => pasteBox.classList.toggle("open"));
-      pasteCancel.addEventListener("click", () => pasteBox.classList.remove("open"));
-      pasteApply.addEventListener("click", () => {
-        const parsed = parseSg4dPlus(pasteInput.value);
-        if (!parsed) {
-          if (typeof showHubToast === "function") showHubToast("1st / 2nd / 3rd ဂဏန်း မတွေ့ပါ");
-          return;
-        }
-        saveBoard(parsed);
-        renderBoard(parsed);
-        const added = syncBoardToAppResults(parsed);
-        pasteBox.classList.remove("open");
-        pasteInput.value = "";
-        if (typeof showHubToast === "function") {
-          showHubToast(added ? `✅ Live 4D + Result (${parsed.label}) အလိုအလျောက် ထည့်ပြီးပါပြီ` : `✅ Live 4D ဘုတ် (${parsed.label}) တင်ပြီးပါပြီ`);
-        }
-      });
 
       function closeBoard() {
         modal.classList.remove("open");
