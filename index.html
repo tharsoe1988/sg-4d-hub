@@ -879,6 +879,151 @@
   
     /* Hide 4D / TOTO countdown bar per user request */
     #hubCountdownBar { display: none !important; }
+
+    /* === SG Live 4D Board Modal === */
+    #live4dModal {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px));
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    #live4dModal.open { display: flex; }
+    .l4d-sheet {
+      width: 100%;
+      max-width: 420px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 14px;
+      background: linear-gradient(180deg, #0077b6 0%, #025b94 42%, #06284a 100%);
+      color: #ffffff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    body.hub-light .l4d-sheet {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 52%, #0c4a6e 100%);
+    }
+    .l4d-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .l4d-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .l4d-icon-btn:active { transform: scale(0.92); background: rgba(255,255,255,0.28); }
+    .l4d-date-wrap { text-align: center; flex: 1; min-width: 0; }
+    .l4d-date { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+    .l4d-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+    .l4d-dot {
+      width: 7px; height: 7px; border-radius: 9999px; background: #4ade80;
+      display: inline-block;
+    }
+    .l4d-dot.is-live { background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.35); animation: l4dPulse 1.2s infinite; }
+    @keyframes l4dPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .l4d-top3 { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+    .l4d-p-row { display: grid; grid-template-columns: 44% 56%; gap: 8px; align-items: stretch; }
+    .l4d-p-label {
+      background: rgba(6, 56, 86, 0.84);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; color: #f8fafc;
+      padding: 6px 0;
+    }
+    .l4d-p-num {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 900; letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+      padding: 5px 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.14);
+      cursor: pointer;
+    }
+    .l4d-p-num:active { transform: scale(0.97); }
+    .l4d-sc-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .l4d-sc-col { display: flex; flex-direction: column; gap: 6px; }
+    .l4d-sc-head {
+      background: rgba(6, 56, 86, 0.84);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 4px 0;
+    }
+    .l4d-sc-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 6px 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.14);
+    }
+    .l4d-sc-cell {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums;
+      padding: 6px 2px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .l4d-sc-cell:nth-child(odd) { border-right: 1px solid #cbd5e1; border-radius: 0; }
+    .l4d-sc-cell:active { background: #e0f2fe; }
+    .l4d-paste-box {
+      margin-top: 10px;
+      background: rgba(2, 24, 48, 0.65);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 12px;
+      padding: 8px;
+      display: none;
+    }
+    .l4d-paste-box.open { display: block; }
+    .l4d-paste-box textarea {
+      width: 100%; height: 74px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.96); color: #0f172a; font-size: 11px; padding: 6px;
+      outline: none; resize: none;
+    }
+    .l4d-note {
+      margin-top: 9px;
+      text-align: center;
+      font-size: 10px;
+      opacity: 0.85;
+      line-height: 1.35;
+    }
 </style>
   <script>
     try {
@@ -1402,8 +1547,7 @@
       sb.setAttribute("role", "button");
       sb.setAttribute("tabindex", "0");
       const openSnap = () => {
-        const dashBtn = document.getElementById("hubProDashBtn");
-        if (dashBtn) dashBtn.click();
+        if (typeof window.__openLive4dBoard === "function") window.__openLive4dBoard();
       };
       sb.addEventListener("click", openSnap);
       sb.addEventListener("keydown", (e) => {
@@ -2861,7 +3005,205 @@
       }, 3500);
     })();
 
-  </script>
+  
+    // === SG Live 4D Result Board Controller ===
+    (function initLive4dBoard() {
+      const LIVE_KEY = "sg_4d_live_board_v1";
+      const DEFAULT_LIVE_DRAW = {
+        iso: "2026-12-20",
+        label: "Sun, 20 Dec 2026",
+        first: "0707",
+        second: "9914",
+        third: "1013",
+        starter: ["1648", "6248", "2446", "7504", "2711", "8660", "4752", "9632", "5418", "9725"],
+        consolation: ["1068", "5105", "4259", "6285", "4335", "6823", "4428", "6912", "4587", "8904"],
+      };
+      const modal = document.getElementById("live4dModal");
+      if (!modal) return;
+      const dateEl = document.getElementById("l4dDateLabel");
+      const statusTxt = document.getElementById("l4dStatusText");
+      const dotEl = document.getElementById("l4dDot");
+      const fEl = document.getElementById("l4dFirst");
+      const sEl = document.getElementById("l4dSecond");
+      const tEl = document.getElementById("l4dThird");
+      const stGrid = document.getElementById("l4dStarterGrid");
+      const cnGrid = document.getElementById("l4dConsolGrid");
+      const refreshBtn = document.getElementById("l4dRefreshBtn");
+      const closeBtn = document.getElementById("l4dCloseBtn");
+      const pasteToggle = document.getElementById("l4dPasteToggleBtn");
+      const pasteBox = document.getElementById("l4dPasteBox");
+      const pasteInput = document.getElementById("l4dPasteInput");
+      const pasteApply = document.getElementById("l4dPasteApplyBtn");
+      const pasteCancel = document.getElementById("l4dPasteCancelBtn");
+      let pollTimer = null;
+
+      function fmtSgtLabel(isoStr) {
+        const m = String(isoStr || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return String(isoStr || "");
+        const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+        const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const mons = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return `${days[d.getUTCDay()]}, ${Number(m[3])} ${mons[d.getUTCMonth()]} ${m[1]}`;
+      }
+
+      function isDrawWindowSgt() {
+        const now = new Date();
+        const sgt = new Date(now.getTime() + 8 * 3600000);
+        const day = sgt.getUTCDay();
+        const mins = sgt.getUTCHours() * 60 + sgt.getUTCMinutes();
+        return (day === 0 || day === 3 || day === 6) && mins >= 18 * 60 + 25 && mins <= 19 * 60 + 35;
+      }
+
+      function loadBoard() {
+        try {
+          const raw = localStorage.getItem(LIVE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && /^\d{4}$/.test(parsed.first || "")) return parsed;
+          }
+        } catch (e) {}
+        return { ...DEFAULT_LIVE_DRAW };
+      }
+
+      function saveBoard(d) {
+        try { localStorage.setItem(LIVE_KEY, JSON.stringify(d)); } catch (e) {}
+      }
+
+      function onPickTap(code) {
+        if (!/^\d{4}$/.test(code)) return;
+        try { navigator.clipboard.writeText(code); } catch (e) {}
+        if (typeof showHubToast === "function") showHubToast(`📋 ${code} ကူးပြီးပါပြီ`);
+        window.postMessage({ type: "SG4D_CHIP_SELECTED", code }, "*");
+      }
+
+      function renderBoard(d) {
+        dateEl.textContent = d.label || fmtSgtLabel(d.iso);
+        const setPrize = (el, val) => {
+          const v = /^\d{4}$/.test(val || "") ? val : "----";
+          el.textContent = v;
+          el.dataset.code = v;
+        };
+        setPrize(fEl, d.first);
+        setPrize(sEl, d.second);
+        setPrize(tEl, d.third);
+        const renderGrid = (container, arr) => {
+          const list = Array.isArray(arr) ? arr.slice(0, 10) : [];
+          while (list.length < 10) list.push("----");
+          container.innerHTML = list.map((n) => `<div class="l4d-sc-cell" data-code="${n}">${n}</div>`).join("");
+          container.querySelectorAll(".l4d-sc-cell").forEach((cell) => {
+            cell.addEventListener("click", () => onPickTap(cell.dataset.code));
+          });
+        };
+        renderGrid(stGrid, d.starter);
+        renderGrid(cnGrid, d.consolation);
+        const liveNow = isDrawWindowSgt();
+        dotEl.classList.toggle("is-live", liveNow);
+        statusTxt.textContent = liveNow ? "LIVE · Auto-poll 30s" : "Latest · Tap ↻ to refresh";
+      }
+
+      async function pollRemoteResults(manual = false) {
+        if (manual) refreshBtn.style.opacity = "0.55";
+        try {
+          const res = await fetch(`./results.json?t=${Date.now()}`, { cache: "no-store" });
+          if (res.ok) {
+            const rows = await res.json();
+            if (Array.isArray(rows) && rows.length > 0) {
+              const firstRow = rows.find((r) => r.tier === "1st");
+              if (firstRow && firstRow.date) {
+                const dm = String(firstRow.date).match(/(\d{4}-\d{2}-\d{2})/);
+                const iso = dm ? dm[1] : "";
+                const cur = loadBoard();
+                if (iso && iso >= (cur.iso || "")) {
+                  const sameDate = rows.filter((r) => String(r.date || "").startsWith(iso));
+                  const f = sameDate.find((r) => r.tier === "1st");
+                  const s = sameDate.find((r) => r.tier === "2nd");
+                  const t = sameDate.find((r) => r.tier === "3rd");
+                  const st = sameDate.filter((r) => /starter/i.test(r.tier || "")).map((r) => String(r.code).padStart(4, "0"));
+                  const cn = sameDate.filter((r) => /consol/i.test(r.tier || "")).map((r) => String(r.code).padStart(4, "0"));
+                  const updated = {
+                    iso,
+                    label: fmtSgtLabel(iso),
+                    first: f ? String(f.code).padStart(4, "0") : cur.first,
+                    second: s ? String(s.code).padStart(4, "0") : cur.second,
+                    third: t ? String(t.code).padStart(4, "0") : cur.third,
+                    starter: st.length >= 10 ? st.slice(0, 10) : (iso === cur.iso ? cur.starter : []),
+                    consolation: cn.length >= 10 ? cn.slice(0, 10) : (iso === cur.iso ? cur.consolation : []),
+                  };
+                  saveBoard(updated);
+                  renderBoard(updated);
+                  if (manual && typeof showHubToast === "function") showHubToast(`✅ ${updated.label} update ပြီး`);
+                } else if (manual && typeof showHubToast === "function") {
+                  showHubToast("နောက်ဆုံး Result အတိုင်းပါပဲ");
+                }
+              }
+            }
+          }
+        } catch (e) {
+          if (manual && typeof showHubToast === "function") showHubToast("Offline — သိမ်းထားသော Result ပြနေပါတယ်");
+        } finally {
+          refreshBtn.style.opacity = "1";
+        }
+      }
+
+      function parseSg4dPlus(text) {
+        const clean = String(text || "");
+        const dm = clean.match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{4})/i);
+        const mons = { jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06", jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12" };
+        const iso = dm ? `${dm[3]}-${mons[dm[2].slice(0,3).toLowerCase()]}-${String(dm[1]).padStart(2,"0")}` : loadBoard().iso;
+        const m1 = clean.match(/1st[^\d]{0,16}(\d{4})/i);
+        const m2 = clean.match(/2nd[^\d]{0,16}(\d{4})/i);
+        const m3 = clean.match(/3rd[^\d]{0,16}(\d{4})/i);
+        const stSec = clean.split(/starter/i)[1] || "";
+        const cnSec = clean.split(/consolation/i)[1] || "";
+        const starter = (stSec.split(/consolation/i)[0].match(/\b\d{4}\b/g) || []).slice(0, 10);
+        const consolation = (cnSec.match(/\b\d{4}\b/g) || []).slice(0, 10);
+        if (!m1 || !m2 || !m3) return null;
+        return {
+          iso,
+          label: fmtSgtLabel(iso),
+          first: m1[1],
+          second: m2[1],
+          third: m3[1],
+          starter,
+          consolation,
+        };
+      }
+
+      [fEl, sEl, tEl].forEach((el) => el.addEventListener("click", () => onPickTap(el.dataset.code)));
+      refreshBtn.addEventListener("click", () => pollRemoteResults(true));
+      closeBtn.addEventListener("click", () => closeBoard());
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeBoard(); });
+      pasteToggle.addEventListener("click", () => pasteBox.classList.toggle("open"));
+      pasteCancel.addEventListener("click", () => pasteBox.classList.remove("open"));
+      pasteApply.addEventListener("click", () => {
+        const parsed = parseSg4dPlus(pasteInput.value);
+        if (!parsed) {
+          if (typeof showHubToast === "function") showHubToast("1st / 2nd / 3rd ဂဏန်း မတွေ့ပါ");
+          return;
+        }
+        saveBoard(parsed);
+        renderBoard(parsed);
+        pasteBox.classList.remove("open");
+        pasteInput.value = "";
+        if (typeof showHubToast === "function") showHubToast(`✅ Live 4D ဘုတ် (${parsed.label}) တင်ပြီးပါပြီ`);
+      });
+
+      function closeBoard() {
+        modal.classList.remove("open");
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      }
+
+      window.__openLive4dBoard = function () {
+        renderBoard(loadBoard());
+        modal.classList.add("open");
+        pollRemoteResults(false);
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(() => {
+          if (modal.classList.contains("open")) pollRemoteResults(false);
+        }, 30000);
+      };
+    })();
+</script>
 
 
 
@@ -2869,5 +3211,49 @@
 
 
 
+
+  <!-- SG Live 4D Full Result Board Modal -->
+  <div id="live4dModal" role="dialog" aria-modal="true" aria-label="SG Live 4D Result Board">
+    <div class="l4d-sheet">
+      <div class="l4d-topbar">
+        <button id="l4dRefreshBtn" type="button" class="l4d-icon-btn" title="Refresh" aria-label="Refresh">↻</button>
+        <div class="l4d-date-wrap">
+          <div id="l4dDateLabel" class="l4d-date">Sun, 20 Dec 2026</div>
+          <div id="l4dStatusLabel" class="l4d-status"><span id="l4dDot" class="l4d-dot"></span><span id="l4dStatusText">Auto-poll 30s</span></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="l4dPasteToggleBtn" type="button" class="l4d-icon-btn" title="SG 4D+ Paste" aria-label="Paste">📋</button>
+          <button id="l4dCloseBtn" type="button" class="l4d-icon-btn" title="Close" aria-label="Close">×</button>
+        </div>
+      </div>
+
+      <div class="l4d-top3">
+        <div class="l4d-p-row"><div class="l4d-p-label">1st</div><div id="l4dFirst" class="l4d-p-num" data-code="">0707</div></div>
+        <div class="l4d-p-row"><div class="l4d-p-label">2nd</div><div id="l4dSecond" class="l4d-p-num" data-code="">9914</div></div>
+        <div class="l4d-p-row"><div class="l4d-p-label">3rd</div><div id="l4dThird" class="l4d-p-num" data-code="">1013</div></div>
+      </div>
+
+      <div class="l4d-sc-wrap">
+        <div class="l4d-sc-col">
+          <div class="l4d-sc-head">Starter</div>
+          <div id="l4dStarterGrid" class="l4d-sc-card"></div>
+        </div>
+        <div class="l4d-sc-col">
+          <div class="l4d-sc-head">Consolation</div>
+          <div id="l4dConsolGrid" class="l4d-sc-card"></div>
+        </div>
+      </div>
+
+      <div id="l4dPasteBox" class="l4d-paste-box">
+        <textarea id="l4dPasteInput" placeholder="SG 4D+ App ကနေ ကူးလာတဲ့ Result စာသား အကုန် Paste ချပါ..."></textarea>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button id="l4dPasteApplyBtn" type="button" style="flex:1;padding:6px 0;border-radius:8px;border:none;background:#10b981;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">ဘုတ်ထဲ တင်မည်</button>
+          <button id="l4dPasteCancelBtn" type="button" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.28);background:transparent;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">ပိတ်</button>
+        </div>
+      </div>
+
+      <div class="l4d-note">ဂဏန်းတစ်ခုခုကို နှိပ်ရင် Copy ကူးပြီး ကတ်ထဲထည့်လို့ရပါတယ် · Draw အချိန် (18:30–19:30 SGT) မှာ 30s တစ်ခါ auto refresh စစ်ပေးပါတယ်။</div>
+    </div>
+  </div>
 </body>
 </html>
