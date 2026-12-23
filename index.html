@@ -1024,6 +1024,8 @@
       opacity: 0.85;
       line-height: 1.35;
     }
+
+    .hub-sync-pill { pointer-events: auto !important; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 </style>
   <script>
     try {
@@ -1278,6 +1280,51 @@
         <button id="hubInspStarBtn" type="button" class="py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 cursor-pointer">⭐ Watchlist</button>
         <button id="hubInspSendBtn" type="button" class="py-2 rounded-xl text-xs font-extrabold bg-[#006ec7] text-white cursor-pointer">🎫 ကတ်ထဲထည့်</button>
       </div>
+    </div>
+  </div>
+
+  
+<!-- SG Live 4D Full Result Board Modal -->
+  <div id="live4dModal" role="dialog" aria-modal="true" aria-label="SG Live 4D Result Board">
+    <div class="l4d-sheet">
+      <div class="l4d-topbar">
+        <button id="l4dRefreshBtn" type="button" class="l4d-icon-btn" title="Refresh" aria-label="Refresh">↻</button>
+        <div class="l4d-date-wrap">
+          <div id="l4dDateLabel" class="l4d-date">Sun, 20 Dec 2026</div>
+          <div id="l4dStatusLabel" class="l4d-status"><span id="l4dDot" class="l4d-dot"></span><span id="l4dStatusText">Auto-poll 30s</span></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="l4dPasteToggleBtn" type="button" class="l4d-icon-btn" title="SG 4D+ Paste" aria-label="Paste">📋</button>
+          <button id="l4dCloseBtn" type="button" class="l4d-icon-btn" title="Close" aria-label="Close">×</button>
+        </div>
+      </div>
+
+      <div class="l4d-top3">
+        <div class="l4d-p-row"><div class="l4d-p-label">1st</div><div id="l4dFirst" class="l4d-p-num" data-code="">0707</div></div>
+        <div class="l4d-p-row"><div class="l4d-p-label">2nd</div><div id="l4dSecond" class="l4d-p-num" data-code="">9914</div></div>
+        <div class="l4d-p-row"><div class="l4d-p-label">3rd</div><div id="l4dThird" class="l4d-p-num" data-code="">1013</div></div>
+      </div>
+
+      <div class="l4d-sc-wrap">
+        <div class="l4d-sc-col">
+          <div class="l4d-sc-head">Starter</div>
+          <div id="l4dStarterGrid" class="l4d-sc-card"></div>
+        </div>
+        <div class="l4d-sc-col">
+          <div class="l4d-sc-head">Consolation</div>
+          <div id="l4dConsolGrid" class="l4d-sc-card"></div>
+        </div>
+      </div>
+
+      <div id="l4dPasteBox" class="l4d-paste-box">
+        <textarea id="l4dPasteInput" placeholder="SG 4D+ App ကနေ ကူးလာတဲ့ Result စာသား အကုန် Paste ချပါ..."></textarea>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button id="l4dPasteApplyBtn" type="button" style="flex:1;padding:6px 0;border-radius:8px;border:none;background:#10b981;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">ဘုတ်ထဲ တင်မည်</button>
+          <button id="l4dPasteCancelBtn" type="button" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.28);background:transparent;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">ပိတ်</button>
+        </div>
+      </div>
+
+      <div class="l4d-note">ဂဏန်းနှိပ်ရင် Copy ကူးမည် · Result အသစ်တင်တာနဲ့ + Result ထဲ အလိုအလျောက် Update လုပ်ပေးပါမယ်။</div>
     </div>
   </div>
 
@@ -3073,7 +3120,44 @@
         if (!/^\d{4}$/.test(code)) return;
         try { navigator.clipboard.writeText(code); } catch (e) {}
         if (typeof showHubToast === "function") showHubToast(`📋 ${code} ကူးပြီးပါပြီ`);
-        window.postMessage({ type: "SG4D_CHIP_SELECTED", code }, "*");
+      }
+
+      function syncBoardToAppResults(draw) {
+        if (!draw || !/^\d{4}$/.test(draw.first || "") || !draw.iso) return false;
+        const PRIZES_KEY = "sg_4d_prizes_v2";
+        let list = [];
+        try {
+          const raw = localStorage.getItem(PRIZES_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) list = parsed;
+          }
+        } catch (e) {}
+        const dateLabel = draw.iso;
+        const incoming = [
+          { code: draw.first, date: dateLabel, tier: "1st" },
+          { code: draw.second, date: dateLabel, tier: "2nd" },
+          { code: draw.third, date: dateLabel, tier: "3rd" },
+        ].filter((r) => /^\d{4}$/.test(r.code || ""));
+        if (incoming.length === 0) return false;
+        const existingIsoTier = new Set(
+          list.map((r) => {
+            const m = String((r && r.date) || "").match(/(\d{4}-\d{2}-\d{2})/);
+            return m ? `${m[1]}|${r.tier || ""}` : "";
+          })
+        );
+        const toAdd = incoming.filter((r) => !existingIsoTier.has(`${r.date}|${r.tier}`));
+        if (toAdd.length === 0) return false;
+        const merged = [...toAdd, ...list];
+        try { localStorage.setItem(PRIZES_KEY, JSON.stringify(merged)); } catch (e) {}
+        // Broadcast to all tabs (4D, Pair-Swap, Calc, Card)
+        ["frame4d", "framePair", "frameCalc", "frameCard"].forEach((id) => {
+          const fr = document.getElementById(id);
+          if (fr && fr.contentWindow) {
+            try { fr.contentWindow.postMessage({ type: "SG4D_SYNC_RECORDS", source: "liveboard", records: merged }, "*"); } catch (e) {}
+          }
+        });
+        return true;
       }
 
       function renderBoard(d) {
@@ -3131,6 +3215,7 @@
                   };
                   saveBoard(updated);
                   renderBoard(updated);
+                  syncBoardToAppResults(updated);
                   if (manual && typeof showHubToast === "function") showHubToast(`✅ ${updated.label} update ပြီး`);
                 } else if (manual && typeof showHubToast === "function") {
                   showHubToast("နောက်ဆုံး Result အတိုင်းပါပဲ");
@@ -3183,9 +3268,12 @@
         }
         saveBoard(parsed);
         renderBoard(parsed);
+        const added = syncBoardToAppResults(parsed);
         pasteBox.classList.remove("open");
         pasteInput.value = "";
-        if (typeof showHubToast === "function") showHubToast(`✅ Live 4D ဘုတ် (${parsed.label}) တင်ပြီးပါပြီ`);
+        if (typeof showHubToast === "function") {
+          showHubToast(added ? `✅ Live 4D + Result (${parsed.label}) အလိုအလျောက် ထည့်ပြီးပါပြီ` : `✅ Live 4D ဘုတ် (${parsed.label}) တင်ပြီးပါပြီ`);
+        }
       });
 
       function closeBoard() {
@@ -3204,56 +3292,5 @@
       };
     })();
 </script>
-
-
-
-
-
-
-
-
-  <!-- SG Live 4D Full Result Board Modal -->
-  <div id="live4dModal" role="dialog" aria-modal="true" aria-label="SG Live 4D Result Board">
-    <div class="l4d-sheet">
-      <div class="l4d-topbar">
-        <button id="l4dRefreshBtn" type="button" class="l4d-icon-btn" title="Refresh" aria-label="Refresh">↻</button>
-        <div class="l4d-date-wrap">
-          <div id="l4dDateLabel" class="l4d-date">Sun, 20 Dec 2026</div>
-          <div id="l4dStatusLabel" class="l4d-status"><span id="l4dDot" class="l4d-dot"></span><span id="l4dStatusText">Auto-poll 30s</span></div>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button id="l4dPasteToggleBtn" type="button" class="l4d-icon-btn" title="SG 4D+ Paste" aria-label="Paste">📋</button>
-          <button id="l4dCloseBtn" type="button" class="l4d-icon-btn" title="Close" aria-label="Close">×</button>
-        </div>
-      </div>
-
-      <div class="l4d-top3">
-        <div class="l4d-p-row"><div class="l4d-p-label">1st</div><div id="l4dFirst" class="l4d-p-num" data-code="">0707</div></div>
-        <div class="l4d-p-row"><div class="l4d-p-label">2nd</div><div id="l4dSecond" class="l4d-p-num" data-code="">9914</div></div>
-        <div class="l4d-p-row"><div class="l4d-p-label">3rd</div><div id="l4dThird" class="l4d-p-num" data-code="">1013</div></div>
-      </div>
-
-      <div class="l4d-sc-wrap">
-        <div class="l4d-sc-col">
-          <div class="l4d-sc-head">Starter</div>
-          <div id="l4dStarterGrid" class="l4d-sc-card"></div>
-        </div>
-        <div class="l4d-sc-col">
-          <div class="l4d-sc-head">Consolation</div>
-          <div id="l4dConsolGrid" class="l4d-sc-card"></div>
-        </div>
-      </div>
-
-      <div id="l4dPasteBox" class="l4d-paste-box">
-        <textarea id="l4dPasteInput" placeholder="SG 4D+ App ကနေ ကူးလာတဲ့ Result စာသား အကုန် Paste ချပါ..."></textarea>
-        <div style="display:flex;gap:6px;margin-top:6px;">
-          <button id="l4dPasteApplyBtn" type="button" style="flex:1;padding:6px 0;border-radius:8px;border:none;background:#10b981;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">ဘုတ်ထဲ တင်မည်</button>
-          <button id="l4dPasteCancelBtn" type="button" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.28);background:transparent;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">ပိတ်</button>
-        </div>
-      </div>
-
-      <div class="l4d-note">ဂဏန်းတစ်ခုခုကို နှိပ်ရင် Copy ကူးပြီး ကတ်ထဲထည့်လို့ရပါတယ် · Draw အချိန် (18:30–19:30 SGT) မှာ 30s တစ်ခါ auto refresh စစ်ပေးပါတယ်။</div>
-    </div>
-  </div>
 </body>
 </html>
