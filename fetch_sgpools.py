@@ -21,6 +21,7 @@ import os
 import re
 import sys
 import urllib.error
+import time
 import urllib.request
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
@@ -46,10 +47,23 @@ HEADERS = {
 }
 
 
-def fetch_html(url: str, timeout: int = 20) -> str:
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+def fetch_html(url: str, timeout: int = 20, retries: int = 3) -> str:
+    last_err: Optional[Exception] = None
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code not in (429, 500, 502, 503, 504) or attempt == retries:
+                raise
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            last_err = e
+            if attempt == retries:
+                raise
+        time.sleep(2 ** (attempt - 1))
+    raise RuntimeError(f"Failed to fetch {url}: {last_err}")
 
 
 def strip_tags(raw: str) -> str:
@@ -106,6 +120,28 @@ def parse_4d_top3(page_html: str) -> Optional[Dict[str, str]]:
     if not iso:
         return None
 
+    # Extract Starter (10) and Consolation (10) numbers from the latest draw block
+    start_pos = m_date.start()
+    tail = text[start_pos:]
+    st_nums: List[str] = []
+    con_nums: List[str] = []
+
+    m_st = re.search(
+        r"Starter\s*Prizes?\s*((?:\d{4}\s*){1,10})",
+        tail,
+        re.IGNORECASE,
+    )
+    if m_st:
+        st_nums = re.findall(r"\d{4}", m_st.group(1))[:10]
+
+    m_con = re.search(
+        r"Consolation\s*Prizes?\s*((?:\d{4}\s*){1,10})",
+        tail,
+        re.IGNORECASE,
+    )
+    if m_con:
+        con_nums = re.findall(r"\d{4}", m_con.group(1))[:10]
+
     draw_label = f"{iso} (#{m_draw.group(1)})" if m_draw else iso
     return {
         "date": draw_label,
@@ -113,6 +149,8 @@ def parse_4d_top3(page_html: str) -> Optional[Dict[str, str]]:
         "first": m_1st.group(1),
         "second": m_2nd.group(1),
         "third": m_3rd.group(1),
+        "st": st_nums,
+        "con": con_nums,
     }
 
 
@@ -204,6 +242,56 @@ def merge_4d_record(path: str, parsed: Dict[str, str], dry_run: bool) -> bool:
     return True
 
 
+def merge_4d_full_record(path: str, parsed: Dict[str, Any], dry_run: bool) -> bool:
+    """Merge full 23-prize 4D draw (Top-3 + 10 Starter + 10 Consolation) into results_full.json."""
+    existing: List[Dict[str, Any]] = []
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            existing = json.load(f)
+    if not isinstance(existing, list):
+        raise ValueError(f"{path} is not a JSON array")
+
+    iso = parsed["iso"]
+    st = list(parsed.get("st") or [])[:10]
+    con = list(parsed.get("con") or [])[:10]
+
+    for row in existing:
+        if normalize_date(str(row.get("iso") or row.get("date", ""))) == iso:
+            changed_existing = False
+            if len(row.get("st") or []) < 10 and len(st) == 10:
+                row["st"] = st
+                changed_existing = True
+            if len(row.get("con") or []) < 10 and len(con) == 10:
+                row["con"] = con
+                changed_existing = True
+            if not changed_existing:
+                print(f"[4D-FULL] {iso} already present in {path} — no change.")
+                return False
+            print(f"[4D-FULL] Backfilled st/con for {iso} in {path}.")
+            if not dry_run:
+                atomic_write_json(path, existing)
+            return True
+
+    new_row = {
+        "date": parsed["date"],
+        "iso": iso,
+        "first": parsed["first"],
+        "second": parsed["second"],
+        "third": parsed["third"],
+        "st": st,
+        "con": con,
+    }
+    merged = [new_row] + existing
+    merged.sort(key=lambda r: parse_date_key(str(r.get("iso") or r.get("date", ""))), reverse=True)
+    # Keep last 200 full draws to stay ultra-lightweight for iPhone PWA
+    merged = merged[:200]
+    print(f"[4D-FULL] New draw {parsed['date']}: Top-3 + st={len(st)} con={len(con)}")
+    if not dry_run:
+        atomic_write_json(path, merged)
+        print(f"[4D-FULL] Updated {path} ({len(merged)} draws).")
+    return True
+
+
 def merge_toto_record(path: str, parsed: Dict[str, Any], dry_run: bool) -> bool:
     existing: List[Dict[str, Any]] = []
     if os.path.exists(path):
@@ -239,6 +327,14 @@ def run_self_test() -> int:
       <tr><td>1st Prize</td><td>4821</td></tr>
       <tr><td>2nd Prize</td><td>0934</td></tr>
       <tr><td>3rd Prize</td><td>7715</td></tr>
+      <tr><th colspan="2">Starter Prizes</th></tr>
+      <tr><td>1001</td><td>1002</td></tr><tr><td>1003</td><td>1004</td></tr>
+      <tr><td>1005</td><td>1006</td></tr><tr><td>1007</td><td>1008</td></tr>
+      <tr><td>1009</td><td>1010</td></tr>
+      <tr><th colspan="2">Consolation Prizes</th></tr>
+      <tr><td>2001</td><td>2002</td></tr><tr><td>2003</td><td>2004</td></tr>
+      <tr><td>2005</td><td>2006</td></tr><tr><td>2007</td><td>2008</td></tr>
+      <tr><td>2009</td><td>2010</td></tr>
     </body></html>
     """
     sample_toto = """
@@ -250,7 +346,7 @@ def run_self_test() -> int:
     """
     p4 = parse_4d_top3(sample_4d)
     pt = parse_toto_latest(sample_toto)
-    assert p4 and p4["iso"] == "2026-12-23" and p4["first"] == "4821" and p4["second"] == "0934" and p4["third"] == "7715", f"4D parse fail: {p4}"
+    assert p4 and p4["iso"] == "2026-12-23" and p4["first"] == "4821" and p4["second"] == "0934" and p4["third"] == "7715" and len(p4["st"]) == 10 and len(p4["con"]) == 10 and p4["st"][0] == "1001" and p4["con"][9] == "2010", f"4D parse fail: {p4}"
     assert pt and pt["iso"] == "2026-12-21" and pt["nums"] == [3, 11, 19, 27, 38, 44] and pt["add"] == 25, f"TOTO parse fail: {pt}"
     print("SELF-TEST OK:", p4, "|", pt)
     return 0
@@ -261,6 +357,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--4d-file", dest="file_4d", default="results.json")
+    ap.add_argument("--full-file", dest="file_full", default="results_full.json")
     ap.add_argument("--toto-file", dest="file_toto", default="toto_results.json")
     args = ap.parse_args()
 
@@ -283,6 +380,7 @@ def main() -> int:
     if parsed_4d:
         try:
             any_change |= merge_4d_record(args.file_4d, parsed_4d, args.dry_run)
+            any_change |= merge_4d_full_record(args.file_full, parsed_4d, args.dry_run)
         except (ValueError, json.JSONDecodeError, OSError) as e:
             print(f"::warning::[4D] Merge skipped safely: {e}")
     elif last_4d_err:
