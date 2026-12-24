@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SG TOTO Engine" />
+  <meta name="theme-color" content="#f1f5f9" />
+  <title>SG TOTO Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+      --bg-gradient: radial-gradient(circle at top right, #2358a3 0%, #1a4480 48%, #12315e 100%);
+      --text-main: #ffffff;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.16);
+      --tab-bg: rgba(9, 24, 49, 0.45);
+    }
+    body.theme-light {
+      --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      --text-main: #0f172a;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-border: rgba(15, 23, 42, 0.12);
+      --tab-bg: rgba(15, 23, 42, 0.08);
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+    }
+    .tab-shell {
+      background: var(--tab-bg);
+      border: 1px solid var(--card-border);
+    }
+    body.theme-light .text-white { color: #0f172a !important; }
+    body.theme-light .text-blue-50,
+    body.theme-light .text-blue-100,
+    body.theme-light .text-blue-200 { color: #334155 !important; }
+    body.theme-light .text-amber-300,
+    body.theme-light .text-amber-200 { color: #b45309 !important; }
+    body.theme-light .text-emerald-300,
+    body.theme-light .text-emerald-100 { color: #047857 !important; }
+    body.theme-light .text-rose-100,
+    body.theme-light .text-rose-300 { color: #be123c !important; }
+    body.theme-light .text-sky-300 { color: #0369a1 !important; }
+    body.theme-light .bg-white\/10,
+    body.theme-light .bg-white\/5,
+    body.theme-light .bg-white\/15 {
+      background-color: rgba(15, 23, 42, 0.06) !important;
+    }
+    body.theme-light .bg-blue-950\/60,
+    body.theme-light .bg-blue-950\/50 {
+      background-color: rgba(15, 23, 42, 0.09) !important;
+    }
+    body.theme-light .border-white\/15,
+    body.theme-light .border-white\/10,
+    body.theme-light .border-white\/25 {
+      border-color: rgba(15, 23, 42, 0.14) !important;
+    }
+    .tab-shell {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .tab-btn {
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-btn:active {
+      transform: scale(0.97);
+    }
+    .tab-btn-active {
+      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 55%, #f59e0b 100%);
+      color: #0f172a !important;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 8px 20px -6px rgba(251, 191, 36, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    .tab-btn-idle {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e0f2fe;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .tab-btn-idle:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+    body.theme-light .tab-btn-idle {
+      background: rgba(15, 23, 42, 0.05);
+      color: #1e293b;
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    body.theme-light .tab-btn-idle:hover {
+      background: rgba(15, 23, 42, 0.1);
+      border-color: rgba(15, 23, 42, 0.22);
+    }
+    .num-chip {
+      font-variant-numeric: tabular-nums;
+    }
+  
+    /* === iPhone Liquid Glass Tabs === */
+    .tab-shell {
+      background: rgba(8, 22, 46, 0.62) !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.28),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.16),
+        0 10px 28px -8px rgba(0, 0, 0, 0.36) !important;
+      backdrop-filter: blur(22px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+      border-radius: 22px !important;
+    }
+    body.theme-light .tab-shell {
+      background: rgba(255, 255, 255, 0.65) !important;
+      border: 1px solid rgba(15, 23, 42, 0.12) !important;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.9),
+        0 8px 24px -8px rgba(15, 23, 42, 0.14) !important;
+    }
+    .tab-btn, .status-btn, .tier-btn, #toggleCustomTesterBtn, #toggleAddDrawBtn {
+      position: relative;
+      overflow: hidden;
+      border-radius: 9999px !important;
+      transition:
+        transform 0.26s cubic-bezier(0.32, 1.35, 0.42, 1),
+        background 0.32s ease,
+        box-shadow 0.32s ease,
+        border-color 0.28s ease,
+        color 0.25s ease !important;
+    }
+    .tab-btn:active, .status-btn:active, .tier-btn:active,
+    #toggleCustomTesterBtn:active, #toggleAddDrawBtn:active {
+      transform: scale(0.93) !important;
+    }
+    .tab-btn-active {
+      background: linear-gradient(180deg, rgba(254, 243, 199, 0.97) 0%, rgba(251, 191, 36, 0.94) 55%, rgba(245, 158, 11, 0.96) 100%) !important;
+      color: #0f172a !important;
+      font-weight: 800 !important;
+      border: 1px solid rgba(255, 255, 255, 0.88) !important;
+      border-radius: 9999px !important;
+      box-shadow:
+        0 6px 18px -4px rgba(245, 158, 11, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -2px 6px rgba(180, 83, 9, 0.22) !important;
+      position: relative;
+      overflow: hidden;
+    }
+    .tab-btn > *, .status-btn > *, .tier-btn > * {
+      position: relative;
+      z-index: 1;
+    }
+    .tab-btn-active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 34%, rgba(255, 255, 255, 0) 68%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .tab-btn-idle {
+      background: rgba(12, 30, 62, 0.55) !important;
+      color: rgba(224, 242, 254, 0.95) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      border-radius: 9999px !important;
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+      position: relative;
+      overflow: hidden;
+    }
+    .tab-btn-idle:hover {
+      background: rgba(22, 50, 96, 0.72) !important;
+      border-color: rgba(255, 255, 255, 0.34) !important;
+      transform: translateY(-1px);
+    }
+    body.theme-light .tab-btn-idle {
+      background: rgba(15, 23, 42, 0.06) !important;
+      color: #1e293b !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+    }
+    body.theme-light .tab-btn-idle:hover {
+      background: rgba(15, 23, 42, 0.11) !important;
+      border-color: rgba(15, 23, 42, 0.22) !important;
+    }
+    section[id^="view"]:not(.hidden) {
+      animation: liquidFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes liquidFadeIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+  
+    /* === Deep Navy Glass Color Theme === */
+    :root {
+      --bg-gradient: radial-gradient(circle at top right, #132d59 0%, #0a1b38 50%, #061022 100%) !important;
+      --card-bg: rgba(10, 24, 48, 0.68) !important;
+      --card-border: rgba(255, 255, 255, 0.12) !important;
+      --tab-bg: rgba(5, 14, 30, 0.58) !important;
+    }
+    body.theme-light {
+      --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+      --card-bg: rgba(255, 255, 255, 0.92) !important;
+      --card-border: rgba(15, 23, 42, 0.12) !important;
+      --tab-bg: rgba(15, 23, 42, 0.08) !important;
+    }
+
+  
+    /* === Prevent iOS Safari auto-zoom on input focus === */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+  
+    /* === Light Mode High-Contrast Text Overrides === */
+    body.theme-light .text-blue-50,
+    body.theme-light .text-blue-100,
+    body.theme-light .text-blue-200 { color: #334155 !important; }
+    body.theme-light .text-amber-100,
+    body.theme-light .text-amber-200,
+    body.theme-light .text-amber-300 { color: #b45309 !important; }
+    body.theme-light .text-emerald-100,
+    body.theme-light .text-emerald-200,
+    body.theme-light .text-emerald-300 { color: #047857 !important; }
+    body.theme-light .text-rose-100,
+    body.theme-light .text-rose-200,
+    body.theme-light .text-rose-300 { color: #be123c !important; }
+    body.theme-light .text-sky-100,
+    body.theme-light .text-sky-200,
+    body.theme-light .text-sky-300 { color: #0369a1 !important; }
+    body.theme-light .bg-rose-500.text-white,
+    body.theme-light .bg-rose-500\/80.text-white { color: #ffffff !important; }
+    body.theme-light .bg-emerald-500.text-slate-950 { color: #020617 !important; }
+    body.theme-light .bg-amber-400.text-slate-950 { color: #020617 !important; }
+    body.theme-light .bg-sky-400.text-slate-950 { color: #020617 !important; }
+    body.theme-light .bg-blue-950\/70 { background-color: rgba(226, 232, 240, 0.85) !important; }
+  
+    /* === 4D Card Builder Light Mode Theme (Unified) === */
+    body.theme-light {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    body.theme-light .glass-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    body.theme-light .tab-shell {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    body.theme-light .tab-btn-active {
+      background: #0b2e59 !important;
+      color: #ffffff !important;
+      border: 1px solid #0b2e59 !important;
+      box-shadow: 0 2px 6px rgba(11, 46, 89, 0.25) !important;
+      font-weight: 700 !important;
+    }
+    body.theme-light .tab-btn-active::after {
+      display: none !important;
+    }
+    body.theme-light .tab-btn-idle {
+      background: #eff6ff !important;
+      color: #0b2e59 !important;
+      border: 1px solid #bfdbfe !important;
+      box-shadow: none !important;
+      font-weight: 600 !important;
+    }
+    body.theme-light .tab-btn-idle:hover {
+      background: #dbeafe !important;
+      border-color: #93c5fd !important;
+    }
+    body.theme-light .tab-btn-active span,
+    body.theme-light .tab-btn-active .text-white {
+      color: #ffffff !important;
+    }
+    body.theme-light #themeToggleBtn {
+      background: #ffffff !important;
+      color: #0b2e59 !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+    body.theme-light header.glass-card {
+      background: #0077cc !important;
+      border: 1px solid #0066b3 !important;
+      color: #ffffff !important;
+    }
+    body.theme-light header.glass-card h1,
+    body.theme-light header.glass-card .text-white {
+      color: #ffffff !important;
+    }
+    body.theme-light header.glass-card #sgtDateDisplay,
+    body.theme-light header.glass-card #sgtTimeDisplay,
+    body.theme-light header.glass-card .text-blue-100,
+    body.theme-light header.glass-card .text-amber-300 {
+      color: #ffffff !important;
+    }
+    body.theme-light header.glass-card .bg-blue-950\/50 {
+      background: rgba(255, 255, 255, 0.16) !important;
+      border-color: rgba(255, 255, 255, 0.28) !important;
+    }
+    body.theme-light header.glass-card #summaryPill,
+    body.theme-light header.glass-card #threeMonthPill {
+      background: rgba(255, 255, 255, 0.20) !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
+      color: #ffffff !important;
+    }
+    body.theme-light header.glass-card #threeMonthPill.tab-btn-active {
+      background: #0b2e59 !important;
+      border-color: #0b2e59 !important;
+      color: #ffffff !important;
+    }
+    body.theme-light header.glass-card span.bg-amber-400\/20 {
+      background: rgba(255, 255, 255, 0.22) !important;
+      border-color: rgba(255, 255, 255, 0.4) !important;
+      color: #ffffff !important;
+    }
+    body.theme-light .bg-blue-950\/50,
+    body.theme-light .bg-blue-950\/60,
+    body.theme-light .bg-blue-950\/70 {
+      background-color: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+    body.theme-light .bg-white\/10,
+    body.theme-light .bg-white\/5,
+    body.theme-light .bg-white\/15 {
+      background-color: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+
+    /* ios-safe-bottom */
+    body { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px) !important; }
+
+    /* Fix dark + icon contrast on active Result tab & clean placeholder font */
+    .tab-btn-active, .tab-btn-active * { color: #ffffff !important; }
+    textarea::placeholder { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif !important; font-size: 12px !important; line-height: 1.55 !important; }
+  
+    /* === TOTO Smart Covering Wheel Optimizer (#3) === */
+    #totoWheelCard {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      padding: 0.75rem 0.85rem;
+      margin-top: 0.75rem;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    body.theme-blue #totoWheelCard,
+    body.theme-dark #totoWheelCard,
+    html.dark #totoWheelCard {
+      background: rgba(10, 24, 48, 0.72) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      color: #f8fafc !important;
+    }
+    .tw-btn {
+      padding: 5px 9px;
+      border-radius: 0.65rem;
+      font-size: 11px;
+      font-weight: 800;
+      border: 0;
+      cursor: pointer;
+    }
+    .tw-ticket {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 0.65rem;
+      background: rgba(148, 163, 184, 0.12);
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+  
+    html:has(body:not(.theme-light)), body:not(.theme-light) { background-color: #071b36; }
+
+    /* === Unified Blue Mode Fix for TOTO Covering Wheel === */
+    body:not(.theme-light) #totoWheelCard {
+      background: #0f2347 !important;
+      border: 1px solid rgba(148, 163, 184, 0.24) !important;
+      color: #f8fafc !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+    }
+    body:not(.theme-light) #totoWheelCard input,
+    body:not(.theme-light) #twPoolInput {
+      background: #0a1932 !important;
+      border-color: rgba(148, 163, 184, 0.32) !important;
+      color: #f8fafc !important;
+    }
+    body:not(.theme-light) #twTicketsList > div,
+    body:not(.theme-light) #totoWheelCard .tw-ticket-row,
+    body:not(.theme-light) #totoWheelCard .tw-row {
+      background: #0a1932 !important;
+      border-color: rgba(148, 163, 184, 0.20) !important;
+      color: #f8fafc !important;
+    }
+    body:not(.theme-light) #twSavingsBadge {
+      background: rgba(16, 185, 129, 0.22) !important;
+      color: #6ee7b7 !important;
+    }
+
+    body:not(.theme-light) #totoStandaloneBar {
+      background: rgba(11, 27, 56, 0.92) !important;
+      border-bottom-color: rgba(148, 163, 184, 0.28) !important;
+    }
+    body:not(.theme-light) #totoStandaloneBar span:first-child { color: #f8fafc !important; }
+    body:not(.theme-light) #totoStandaloneBar button {
+      background: rgba(30, 41, 59, 0.9) !important;
+      border-color: rgba(148, 163, 184, 0.35) !important;
+      color: #e2e8f0 !important;
+    }
+    @keyframes totoSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .toto-spin { animation: totoSpin 0.8s linear infinite; }
+  </style>
+</head>
+<body class="theme-light min-h-screen antialiased selection:bg-amber-300 selection:text-slate-900">
+
+  <header id="totoStandaloneBar" style="position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(255,255,255,0.9);border-bottom:1px solid #cbd5e1;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+      <div style="width:28px;height:28px;border-radius:8px;background:#006ec7;color:#fff;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">TT</div>
+      <div style="min-width:0;">
+        <div style="font-size:13px;font-weight:800;color:#0b2e59;line-height:1.15;display:flex;align-items:center;gap:6px;">
+          <span>SG TOTO Hub</span>
+          <span id="totoLiveBadge" style="font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;">Built-in</span>
+        </div>
+        <div style="font-size:9.5px;font-weight:600;color:#64748b;line-height:1.1;">Standalone App · Auto-Sync</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+      <button id="totoRefreshBtn" type="button" title="Result အသစ်ပြန်ဆွဲရန်" style="width:30px;height:30px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0b2e59;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;">↻</button>
+      <button id="totoBackupBtn" type="button" title="Backup / Export JSON" style="width:30px;height:30px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0b2e59;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;">💾</button>
+      <button id="totoThemeBtn" type="button" title="Theme ပြောင်းရန်" style="width:30px;height:30px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0b2e59;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;">🌙</button>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-5">
+    <!-- Compact Sleek Header -->
+    <header class="mb-3.5 glass-card rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">🎱</span>
+        <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">Singapore TOTO</h1>
+        <span class="bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">01–49</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="bg-blue-950/50 border border-white/15 rounded-xl px-2.5 py-1 text-[11px] text-blue-100 flex items-center gap-1.5">
+          <span id="sgtDateDisplay" class="font-semibold">--</span>
+          <span class="text-white/30">•</span>
+          <span id="sgtTimeDisplay" class="text-amber-300 font-bold">SGT</span>
+        </div>
+        <button id="themeToggleBtn" type="button" class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-1 text-xs font-bold text-white hover:bg-white/20 transition cursor-pointer">
+          ☀️ Light
+        </button>
+      </div>
+    </header>
+
+    <!-- Segmented Pill Tab Bar -->
+    <nav class="tab-shell rounded-2xl p-1.5 flex flex-wrap gap-1.5 mb-3 shadow-lg" aria-label="Views">
+      <button id="tabCheckBtn" type="button" class="tab-btn tab-btn-active px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs whitespace-nowrap flex items-center justify-center gap-1 cursor-pointer">
+        <span>🔍 TOTO စစ်ဆေးရန်</span>
+      </button>
+      <button id="tabMatrixBtn" type="button" class="tab-btn tab-btn-idle px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs whitespace-nowrap flex items-center justify-center gap-1 cursor-pointer">
+        <span>🎯 စုံစုံ / မမ / စုံမ (49 တွဲ)</span>
+      </button>
+      <button id="tabComboBtn" type="button" class="tab-btn tab-btn-idle px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs whitespace-nowrap flex items-center justify-center gap-1 cursor-pointer">
+        <span>🧩 Combo ထုတ်ရန်</span>
+      </button>
+      <button id="tabStatsBtn" type="button" class="tab-btn tab-btn-idle px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs whitespace-nowrap flex items-center justify-center gap-1 cursor-pointer">
+        <span>📈 Hot/Cold (1–49)</span>
+      </button>
+      <button id="tabMonHotBtn" type="button" class="tab-btn tab-btn-idle px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs whitespace-nowrap flex items-center justify-center gap-1 cursor-pointer">
+        <span>📅 တနင်္လာ Hot</span>
+      </button>
+      <button id="tabThuHotBtn" type="button" class="tab-btn tab-btn-idle px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs whitespace-nowrap flex items-center justify-center gap-1 cursor-pointer">
+        <span>📅 ကြာသပတေး Hot</span>
+      </button>
+      <button id="tabWatchlistBtn" type="button" class="tab-btn tab-btn-idle px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs whitespace-nowrap flex items-center justify-center gap-1 cursor-pointer">
+        <span>⭐ Watchlist</span>
+        <span id="watchlistBadge" class="bg-slate-900/80 text-amber-300 border border-amber-300/40 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button id="tabDataBtn" type="button" class="tab-btn tab-btn-idle px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs whitespace-nowrap flex items-center justify-center gap-1 cursor-pointer">
+        <span>➕ Result ထည့်</span>
+      </button>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toastBanner" class="hidden mb-4 rounded-xl px-4 py-3 text-sm font-medium shadow-lg transition-all"></div>
+
+    <!-- VIEW 1: TOTO CHECKER -->
+    <section id="viewCheck" class="space-y-5">
+      <!-- Data Status Bar -->
+      <div class="glass-card hidden rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-sm">
+          <span id="dataStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+          <span id="dataStatusText" class="text-blue-50">
+            TOTO Result စာရင်း မထည့်ရသေးပါ (စုံစုံ/မမ/စုံမ ခွဲခြမ်းစိတ်ဖြာမှုသာ ပြသပါမည်)
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="quickExcelInput" class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-lg transition shadow-sm">
+            📂 TOTO.xlsx တင်ရန်
+          </label>
+          <input id="quickExcelInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <button id="clearDataBtn" type="button" class="hidden bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm px-3 py-1.5 rounded-lg transition">
+            ဖျက်ရန်
+          </button>
+        </div>
+      </div>
+
+      <!-- Ticket Input Box -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          
+          <button id="saveTicketBtn" type="button" class="text-xs bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1 rounded-lg transition">
+            ⭐ Watchlist ထဲ သိမ်းမည်
+          </button>
+        </div>
+        <form id="ticketForm" class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1 flex items-center">
+            <input
+              id="ticketInput"
+              type="text"
+              inputmode="numeric"
+              value="07 08 11 30 39 48"
+              placeholder="ဥပမာ - 03 04 08 18 24 39"
+              class="w-full bg-white text-slate-900 placeholder-slate-400 font-bold text-base pl-4 pr-11 py-2.5 rounded-xl border-2 border-transparent focus:border-amber-400 focus:outline-none shadow-inner"
+            />
+            <button
+              id="clearTicketBtn"
+              type="button"
+              aria-label="ရှင်းမည်"
+              title="စာသားရှင်းမည်"
+              class="absolute right-2.5 w-7 h-7 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center transition cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+          <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-6 py-2.5 rounded-xl transition shrink-0 cursor-pointer shadow-md">
+            စစ်ဆေးမည်
+          </button>
+        </form>
+        <div class="flex flex-wrap items-center gap-2 text-xs text-blue-100">
+          <span>အမြန်စမ်းရန်:</span>
+          <button id="sampleHot1Btn" type="button" data-sample="07 08 11 30 39 48" class="sample-btn bg-amber-400/20 border border-amber-300/40 text-amber-200 font-bold hover:bg-amber-400/30 px-2.5 py-1 rounded-md transition">🔥 #1 Hot (07 08 11 30 39 48)</button>
+          <button id="sampleSys7ABtn" type="button" data-sample="07 08 11 22 30 39 48" class="sample-btn bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-md transition">🔥 System 7 (+22)</button>
+          <button id="sampleSys7BBtn" type="button" data-sample="07 08 11 27 30 39 48" class="sample-btn bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-md transition">🔥 System 7 (+27)</button>
+        </div>
+      </div>
+
+      <!-- Analysis & Prize Match Results -->
+      <div id="ticketAnalysisContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- VIEW 2: 49 NUMBERS MATRIX (စုံစုံ / မမ / စုံမ) -->
+    <section id="viewMatrix" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">🎯 49 တွဲ (01–49)</h2>
+          </div>
+          <button id="clearSelectionBtn" type="button" class="text-xs bg-white/15 hover:bg-white/25 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+            ရွေးချယ်မှု ရှင်းမည်
+          </button>
+        </div>
+        <div id="matrixGroupsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: COMBO GENERATOR -->
+    <section id="viewCombo" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">🧩 6-Number Combo</h2>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div>
+            <label for="cntEE" class="block text-xs font-bold text-emerald-300 mb-1">စုံစုံ (EE - 14)</label>
+            <input id="cntEE" type="number" min="0" max="6" value="2" class="w-full bg-white text-slate-900 font-bold px-3 py-2 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label for="cntOO" class="block text-xs font-bold text-rose-300 mb-1">မမ (OO - 10)</label>
+            <input id="cntOO" type="number" min="0" max="6" value="2" class="w-full bg-white text-slate-900 font-bold px-3 py-2 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label for="cntEO" class="block text-xs font-bold text-amber-300 mb-1">စုံမ (EO - 15)</label>
+            <input id="cntEO" type="number" min="0" max="6" value="1" class="w-full bg-white text-slate-900 font-bold px-3 py-2 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label for="cntOE" class="block text-xs font-bold text-sky-300 mb-1">မစုံ (OE - 10)</label>
+            <input id="cntOE" type="number" min="0" max="6" value="1" class="w-full bg-white text-slate-900 font-bold px-3 py-2 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label for="comboTicketCount" class="block text-xs font-bold text-blue-100 mb-1">ထုတ်မည့်အတွဲ</label>
+            <select id="comboTicketCount" class="w-full bg-white text-slate-900 font-bold px-3 py-2 rounded-xl text-sm">
+              <option value="5">5 တွဲ</option>
+              <option value="10" selected>10 တွဲ</option>
+              <option value="20">20 တွဲ</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-blue-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-semibold">🔥 2026 Top Patterns:</span>
+          <button type="button" data-preset="2,2,1,1" class="preset-btn bg-amber-400/20 border border-amber-300/40 hover:bg-amber-400/30 text-amber-200 font-bold px-2.5 py-1 rounded-lg transition">#1 (2-2-1-1)</button>
+          <button type="button" data-preset="1,1,2,2" class="preset-btn bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg transition">#2 (1-1-2-2)</button>
+          <button type="button" data-preset="2,1,2,1" class="preset-btn bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg transition">#3 (2-1-2-1)</button>
+          <button type="button" data-preset="3,2,0,1" class="preset-btn bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg transition">#4 (3-2-0-1)</button>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-amber-200 font-bold bg-amber-400/15 border border-amber-300/30 px-3 py-1 rounded-lg select-none">
+            <input id="hotOnlyComboCheck" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-400 rounded cursor-pointer" />
+            <span>🔥 အထွက်အများဆုံး (Top 6/Group) မှသာ ထုတ်ရန်</span>
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/15">
+          <div class="flex flex-wrap gap-2">
+            <button id="generateCombosBtn" type="button" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2 rounded-xl text-sm transition">
+              🎲 Combo ထုတ်မည်
+            </button>
+            <button id="copyCombosBtn" type="button" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-3.5 py-2 rounded-xl text-sm transition">
+              📋 Copy List
+            </button>
+            <button id="exportCombosCsvBtn" type="button" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-sm transition">
+              ⬇️ CSV ထုတ်မည်
+            </button>
+          </div>
+          <span id="comboSumHint" class="text-xs font-bold text-blue-100">စုစုပေါင်း: 6 လုံး</span>
+        </div>
+        <div class="bg-amber-400/10 border border-amber-300/30 rounded-xl p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-bold text-amber-300">🏆 ၂၀၂၆ (၆၂ ပွဲ) အထွက်အများဆုံး ဂဏန်းများမှ ထုတ်ထားသော 2-2-1-1 တွဲ ၅ တွဲ</div>
+            <button id="saveAllHot5Btn" type="button" class="text-xs bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-2.5 py-1 rounded-lg transition">⭐ ၅ တွဲလုံး Watchlist ထည့်မည်</button>
+          </div>
+          <div id="featuredHot5Container" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+        <div id="generatedCombosContainer" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: HOT/COLD ANALYTICS -->
+    <section id="viewStats" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">📈 Hot / Cold (01–49)</h2>
+          </div>
+          <button id="goToDataFromStatsBtn" type="button" class="text-xs bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1.5 rounded-lg transition">
+            📁 Result ထည့်ရန်
+          </button>
+        </div>
+        <div id="statsTopHotBanner"></div>
+        <div id="statsGroupCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div id="statsTopPerCat" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="statsNumbersGrid" class="grid grid-cols-7 sm:grid-cols-10 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: WATCHLIST -->
+    <section id="viewWatchlist" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">⭐ Watchlist</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="copyWatchlistBtn" type="button" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition">
+              📋 Copy ကူးမည်
+            </button>
+            <button id="exportWatchlistCsvBtn" type="button" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg transition">
+              ⬇️ CSV ထုတ်မည်
+            </button>
+            <button id="clearWatchlistBtn" type="button" class="bg-rose-500/80 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition">
+              🗑️ ဖျက်မည်
+            </button>
+          </div>
+        </div>
+        <div id="watchlistContainer"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: DATA IMPORT -->
+    <section id="viewData" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">📁 TOTO Result ထည့်ရန်</h2>
+        </div>
+
+        <div id="dropZone" class="hidden border-2 border-dashed border-white/25 rounded-xl p-5 text-center bg-white/5 transition">
+          <p class="text-sm text-blue-100 mb-3">Excel ဖိုင် (<code class="text-amber-300">TOTO.xlsx</code>) ကို Drag &amp; Drop လုပ်ပါ သို့မဟုတ် ရွေးချယ်ပါ</p>
+          <label for="mainExcelInput" class="inline-block cursor-pointer bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-5 py-2 rounded-xl transition">
+            📁 Excel ဖိုင်ရွေးမည်
+          </label>
+          <input id="mainExcelInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label for="manualTotoInput" class="block text-sm font-semibold text-white">
+              TOTO Result စာသား ကူးထည့်ရန် (တစ်ကြောင်းလျှင် ၁ ပွဲနှုန်း သို့မဟုတ် App Copy)
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-blue-100 select-none bg-white/10 px-2.5 py-1 rounded-lg">
+              <input id="appendTotoCheck" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-400 rounded cursor-pointer" />
+              <span>လက်ရှိစာရင်းထဲ ထပ်ပေါင်းထည့်ရန် (Append)</span>
+            </label>
+          </div>
+          <div class="relative">
+            <textarea
+              id="manualTotoInput"
+              rows="5"
+              placeholder="ဥပမာ:&#10;TOTO Results for 14 Dec 2026&#10;Winning Numbers: 02 11 24 33 45 48&#10;Additional Number: 19"
+              class="w-full bg-white text-slate-900 placeholder-slate-400 rounded-xl p-3 pr-10 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-400"
+            ></textarea>
+            <button
+              id="clearManualTotoBtn"
+              type="button"
+              title="စာသားရှင်းရန်"
+              class="hidden absolute right-2.5 top-2.5 w-7 h-7 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm flex items-center justify-center transition cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            <button id="saveTotoManualBtn" type="button" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-sm transition">
+              စာရင်းထဲ ထည့်မည်
+            </button>
+            <button id="loadDemoTotoBtn" type="button" class="bg-white/15 hover:bg-white/25 text-white font-medium px-4 py-2 rounded-xl text-sm transition">
+              2026 TOTO Result (101 ပွဲ) ပြန်တင်ရန်
+            </button>
+          </div>
+        </div>
+
+        <div id="loadedDrawsPreview" class="hidden pt-2 border-t border-white/15 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-white">သိမ်းထားသော TOTO ပွဲစဉ်များ (<span id="loadedDrawsCount">0</span> ပွဲ)</span>
+            <button id="clearDataBtn2" type="button" title="အားလုံးဖျက်မည်" aria-label="အားလုံးဖျက်မည်" class="w-8 h-8 inline-flex items-center justify-center shrink-0 bg-rose-500/85 hover:bg-rose-500 text-white rounded-lg transition active:scale-95">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </div>
+          <div id="loadedDrawsList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="totoWheelCard" class="space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold">⚙️ TOTO Covering Wheel (3-Hit Optimizer)</span>
+        <span id="twSavingsBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full" style="background:#dcfce7;color:#166534"></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <input id="twPoolInput" type="text" placeholder="8–12 လုံး ရိုက် (ဥပမာ 02 07 11 16 22 28 33 39 45)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-300 bg-transparent outline-none" />
+        <button id="twAutoHotBtn" type="button" class="tw-btn bg-[#006ec7] text-white shrink-0">Hot 9</button>
+        <button id="twGenBtn" type="button" class="tw-btn bg-amber-500 text-slate-950 shrink-0">ထုတ်</button>
+      </div>
+      <div id="twStatsRow" class="text-[10.5px] font-semibold opacity-80"></div>
+      <div id="twTicketsList" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
+      <div class="flex gap-2">
+        <button id="twCopyBtn" type="button" class="tw-btn flex-1 bg-slate-800 text-white">📋 Copy Tickets</button>
+        <button id="twSaveTopBtn" type="button" class="tw-btn flex-1 bg-emerald-600 text-white">⭐ Save Top 3</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const DRAWS_KEY = "sg_toto_draws_v2";
+      const WATCHLIST_KEY = "sg_toto_watchlist_v1";
+      const THEME_KEY = "sg_toto_theme_v1";
+
+      // Classify 01..49 into စုံစုံ (EE), မမ (OO), စုံမ (EO), မစုံ (OE)
+      function classifyNumber(n) {
+        const s = String(n).padStart(2, "0");
+        const tEven = Number(s[0]) % 2 === 0;
+        const uEven = Number(s[1]) % 2 === 0;
+        if (tEven && uEven) return "EE"; // စုံစုံ (14)
+        if (!tEven && !uEven) return "OO"; // မမ (10)
+        if (tEven && !uEven) return "EO"; // စုံမ (15)
+        return "OE"; // မစုံ (10)
+      }
+
+      const CAT_META = {
+        EE: { label: "စုံစုံ (EE)", badge: "bg-emerald-500/25 text-emerald-200 border-emerald-400/40", pill: "bg-emerald-500 text-slate-950" },
+        OO: { label: "မမ (OO)", badge: "bg-rose-500/25 text-rose-200 border-rose-400/40", pill: "bg-rose-500 text-white" },
+        EO: { label: "စုံမ (EO)", badge: "bg-amber-400/25 text-amber-200 border-amber-300/40", pill: "bg-amber-400 text-slate-950" },
+        OE: { label: "မစုံ (OE)", badge: "bg-sky-500/25 text-sky-200 border-sky-400/40", pill: "bg-sky-400 text-slate-950" }
+      };
+
+      const ALL_49 = Array.from({ length: 49 }, (_, i) => i + 1);
+      const GROUPS_49 = {
+        EE: ALL_49.filter((n) => classifyNumber(n) === "EE"),
+        OO: ALL_49.filter((n) => classifyNumber(n) === "OO"),
+        EO: ALL_49.filter((n) => classifyNumber(n) === "EO"),
+        OE: ALL_49.filter((n) => classifyNumber(n) === "OE")
+      };
+
+      let draws = []; // [{ date, nums: [6 ints], add: int|null }]
+      let watchlist = []; // ["02 11 24 33 45 48", ...]
+      let generatedCombos = [];
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      function updateSgtClock() {
+        const now = new Date();
+        const sgtOffsetMs = 8 * 60 * 60 * 1000;
+        const sgt = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + sgtOffsetMs);
+        const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const yyyy = sgt.getFullYear();
+        const mm = String(sgt.getMonth() + 1).padStart(2, "0");
+        const dd = String(sgt.getDate()).padStart(2, "0");
+        const hh = String(sgt.getHours()).padStart(2, "0");
+        const min = String(sgt.getMinutes()).padStart(2, "0");
+        const sec = String(sgt.getSeconds()).padStart(2, "0");
+
+        document.getElementById("sgtDateDisplay").textContent = `${yyyy}-${mm}-${dd} (${days[sgt.getDay()]})`;
+        document.getElementById("sgtTimeDisplay").textContent = `${hh}:${min}:${sec} SGT (UTC+8)`;
+      }
+
+      function showToast(msg, type = "info") {
+        const el = document.getElementById("toastBanner");
+        const colors = {
+          success: "bg-emerald-500 text-slate-950",
+          error: "bg-rose-500 text-white",
+          info: "bg-amber-400 text-slate-950"
+        };
+        el.className = `mb-4 rounded-xl px-4 py-3 text-sm font-semibold shadow-lg ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add("hidden"), 4000);
+      }
+
+      function copyText(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg, "success")).catch(() => fallbackCopy(text, msg));
+        } else {
+          fallbackCopy(text, msg);
+        }
+      }
+
+      function fallbackCopy(text, msg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(msg, "success");
+      }
+
+      function downloadCsv(filename, rows) {
+        const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function saveJson(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      function loadJson(key, fallback = []) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return fallback;
+      }
+
+      function parseTicketInput() {
+        const raw = document.getElementById("ticketInput").value;
+        const rawTokens = raw.replace(/,/g, " ").split(/\s+/).filter(Boolean);
+        const tokens = [];
+        for (const t of rawTokens) {
+          if (/^\d{3,}$/.test(t)) {
+            const parts = t.match(/.{1,2}/g) || [];
+            tokens.push(...parts);
+          } else {
+            tokens.push(t);
+          }
+        }
+        const nums = [];
+        const seen = new Set();
+        for (const t of tokens) {
+          if (/^\d{1,2}$/.test(t)) {
+            const val = Number(t);
+            if (val >= 1 && val <= 49 && !seen.has(val)) {
+              seen.add(val);
+              nums.push(val);
+            }
+          }
+        }
+        return nums;
+      }
+
+      function getTotoPrizeGroup(mainMatches, hasAdd) {
+        if (mainMatches === 6) return "🏆 Group 1 (Jackpot)";
+        if (mainMatches === 5 && hasAdd) return "🥈 Group 2";
+        if (mainMatches === 5) return "🥉 Group 3";
+        if (mainMatches === 4 && hasAdd) return "🎖️ Group 4";
+        if (mainMatches === 4) return "🎖️ Group 5";
+        if (mainMatches === 3 && hasAdd) return "🎉 Group 6";
+        if (mainMatches === 3) return "🎉 Group 7";
+        return "";
+      }
+
+      function renderTicketAnalysis() {
+        const ticketEl = document.getElementById("ticketInput");
+        const clearTicketBtn = document.getElementById("clearTicketBtn");
+        if (clearTicketBtn && ticketEl) {
+          clearTicketBtn.classList.toggle("hidden", ticketEl.value.length === 0);
+        }
+        const nums = parseTicketInput();
+        const container = document.getElementById("ticketAnalysisContainer");
+
+        if (nums.length === 0) {
+          container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-blue-100">စစ်ဆေးလိုသော TOTO နံပါတ် ၁ မှ ၄၉ အတွင်း ဂဏန်းများ ထည့်သွင်းပါ။</div>`;
+          return;
+        }
+
+        const counts = { EE: 0, OO: 0, EO: 0, OE: 0 };
+        let oddTotal = 0;
+        let lowTotal = 0;
+        let sum = 0;
+
+        for (const n of nums) {
+          counts[classifyNumber(n)]++;
+          if (n % 2 === 1) oddTotal++;
+          if (n <= 24) lowTotal++;
+          sum += n;
+        }
+        const evenTotal = nums.length - oddTotal;
+        const highTotal = nums.length - lowTotal;
+        const mixedCount = counts.EO + counts.OE;
+
+        let html = `<div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">`;
+        html += `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+          <div class="text-base font-bold text-white">
+            ရွေးချယ်ထားသော ဂဏန်း (${nums.length} လုံး) ${nums.length > 6 ? `<span class="text-xs bg-amber-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-full ml-1">System ${nums.length}</span>` : ""}
+          </div>
+          <div class="text-xs font-bold text-amber-300">Sum: ${sum} | Odd/Even: ${oddTotal}/${evenTotal} | Low/High: ${lowTotal}/${highTotal}</div>
+        </div>`;
+
+        // Number pills with category
+        html += `<div class="flex flex-wrap gap-2">`;
+        for (const n of nums) {
+          const cat = classifyNumber(n);
+          html += `<div class="flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-xl px-3 py-1.5">
+            <span class="num-chip text-base font-extrabold text-white">${pad2(n)}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${CAT_META[cat].pill}">${CAT_META[cat].label.split(" ")[0]}</span>
+          </div>`;
+        }
+        html += `</div>`;
+
+        // 4-Category Breakdown Summary
+        html += `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="rounded-xl p-3 border ${CAT_META.EE.badge}">
+            <div class="text-xs font-semibold">စုံစုံ (EE)</div>
+            <div class="text-xl font-extrabold mt-0.5">${counts.EE} <span class="text-xs font-normal">လုံး</span></div>
+          </div>
+          <div class="rounded-xl p-3 border ${CAT_META.OO.badge}">
+            <div class="text-xs font-semibold">မမ (OO)</div>
+            <div class="text-xl font-extrabold mt-0.5">${counts.OO} <span class="text-xs font-normal">လုံး</span></div>
+          </div>
+          <div class="rounded-xl p-3 border ${CAT_META.EO.badge}">
+            <div class="text-xs font-semibold">စုံမ (EO)</div>
+            <div class="text-xl font-extrabold mt-0.5">${counts.EO} <span class="text-xs font-normal">လုံး</span></div>
+          </div>
+          <div class="rounded-xl p-3 border ${CAT_META.OE.badge}">
+            <div class="text-xs font-semibold">မစုံ (OE)</div>
+            <div class="text-xl font-extrabold mt-0.5">${counts.OE} <span class="text-xs font-normal">လုံး</span></div>
+          </div>
+        </div>`;
+
+        html += `<div class="text-xs text-blue-100 bg-white/5 rounded-xl px-3.5 py-2">
+          📊 <strong>Pattern အချိုး:</strong> စုံစုံ (${counts.EE}) : မမ (${counts.OO}) : စုံမ/မစုံ (${mixedCount})
+        </div>`;
+        html += `</div>`;
+
+        // Check against loaded TOTO draws
+        if (draws.length > 0 && nums.length >= 6) {
+          const matches = [];
+          for (const d of draws) {
+            const matchedMain = nums.filter((n) => d.nums.includes(n));
+            const hasAdd = d.add !== null && nums.includes(d.add);
+            const grp = getTotoPrizeGroup(matchedMain.length, hasAdd);
+            if (grp || matchedMain.length >= 2) {
+              matches.push({ draw: d, matchedMain, hasAdd, grp });
+            }
+          }
+
+          html += `<div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="text-sm font-bold text-white">🏆 တင်ထားသော TOTO Result (${draws.length} ပွဲ) နှင့် တိုက်ဆိုင်စစ်ဆေးချက်</div>`;
+          if (matches.length === 0) {
+            html += `<div class="text-sm text-blue-100">တင်ထားသော ပွဲစဉ်များတွင် ၂ လုံးနှင့်အထက် တူညီမှု မတွေ့သေးပါ။</div>`;
+          } else {
+            html += `<div class="space-y-2">`;
+            for (const m of matches.slice(0, 20)) {
+              html += `<div class="bg-white/10 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                  <span class="font-bold text-amber-300 whitespace-nowrap">${escapeHtml(m.draw.date || "Draw")}</span>
+                  <span class="inline-flex items-center whitespace-nowrap gap-1 text-[11px] sm:text-sm tracking-tight">
+                    <span class="num-chip">${m.draw.nums.map(pad2).join(" ")}</span>
+                    ${m.draw.add ? `<span class="text-sky-300 font-bold">+${pad2(m.draw.add)}</span>` : ""}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-emerald-300 font-bold">တူညီ: ${m.matchedMain.length} လုံး${m.hasAdd ? " + Add" : ""}</span>
+                  ${m.grp ? `<span class="bg-amber-400 text-slate-950 font-extrabold px-2 py-0.5 rounded-full text-xs">${m.grp}</span>` : ""}
+                </div>
+              </div>`;
+            }
+            html += `</div>`;
+          }
+          html += `</div>`;
+        }
+
+        container.innerHTML = html;
+      }
+
+      function render49Matrix() {
+        const container = document.getElementById("matrixGroupsContainer");
+        const selected = parseTicketInput();
+
+        const freq = {};
+        ALL_49.forEach((n) => { freq[n] = 0; });
+        for (const d of draws) {
+          d.nums.forEach((n) => { if (freq[n] !== undefined) freq[n]++; });
+          if (d.add && freq[d.add] !== undefined) freq[d.add]++;
+        }
+
+        const sections = [
+          { key: "EE", title: "စုံစုံ (Even-Even — 14 တွဲ)", desc: "ရှေ့စုံ (0,2,4) + နောက်စုံ (0,2,4,6,8)" },
+          { key: "OO", title: "မမ (Odd-Odd — 10 တွဲ)", desc: "ရှေ့မ (1,3) + နောက်မ (1,3,5,7,9)" },
+          { key: "EO", title: "စုံမ (Even-Odd — 15 တွဲ)", desc: "ရှေ့စုံ (0,2,4) + နောက်မ (1,3,5,7,9)" },
+          { key: "OE", title: "မစုံ (Odd-Even — 10 တွဲ)", desc: "ရှေ့မ (1,3) + နောက်စုံ (0,2,4,6,8)" }
+        ];
+
+        container.innerHTML = sections.map((sec) => {
+          const list = GROUPS_49[sec.key];
+          return `<div class="rounded-2xl p-4 border ${CAT_META[sec.key].badge} space-y-3">
+            <div>
+              <div class="text-sm sm:text-base font-extrabold text-white">${sec.title}</div>
+              <div class="text-xs text-blue-100">${sec.desc}</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${list.map((n) => {
+                const isSel = selected.includes(n);
+                const cnt = freq[n];
+                return `<button type="button" data-pick="${n}" class="pick-num-btn num-chip px-3 py-2 rounded-xl font-extrabold text-sm transition flex items-center gap-1.5 ${isSel ? "bg-white text-[#1a4480] ring-2 ring-amber-400 shadow-md" : "bg-white/15 hover:bg-white/25 text-white"}">
+                  <span>${pad2(n)}</span>
+                  ${draws.length > 0 ? `<span class="text-[10px] opacity-75">(${cnt})</span>` : ""}
+                </button>`;
+              }).join("")}
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      function updateComboSumHint() {
+        const ee = Number(document.getElementById("cntEE").value || 0);
+        const oo = Number(document.getElementById("cntOO").value || 0);
+        const eo = Number(document.getElementById("cntEO").value || 0);
+        const oe = Number(document.getElementById("cntOE").value || 0);
+        const total = ee + oo + eo + oe;
+        const el = document.getElementById("comboSumHint");
+        el.textContent = `စုစုပေါင်း: ${total} လုံး ${total === 6 ? "✅" : "(6 လုံးဖြစ်ရန် လိုပါသည်)"}`;
+        el.className = `text-xs font-bold ${total === 6 ? "text-emerald-300" : "text-rose-300"}`;
+      }
+
+      function sampleRandom(arr, k) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy.slice(0, k);
+      }
+
+      const HOT_2026_FIVE_SETS = [
+        "07 08 11 30 39 48",
+        "11 22 27 36 39 48",
+        "08 09 16 33 39 46",
+        "07 16 22 33 39 46",
+        "11 17 24 27 30 48"
+      ];
+
+      function renderFeaturedHot5() {
+        const box = document.getElementById("featuredHot5Container");
+        if (!box) return;
+        box.innerHTML = HOT_2026_FIVE_SETS.map((txt, idx) => `
+          <div class="bg-white/10 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold ${idx === 0 ? "bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded" : "text-blue-200"}">${idx === 0 ? "🔥 #1" : "#" + (idx + 1)}</span>
+              <button type="button" data-load-ticket="${txt}" class="load-ticket-btn num-chip font-extrabold text-amber-300 hover:underline text-sm">${txt}</button>
+            </div>
+            <button type="button" data-save-ticket="${txt}" class="save-ticket-btn text-xs bg-white/15 hover:bg-white/25 px-2 py-1 rounded-lg transition">⭐</button>
+          </div>
+        `).join("");
+      }
+
+      function getTopPoolByCategory(topN = 6) {
+        const freq = {};
+        ALL_49.forEach((n) => { freq[n] = 0; });
+        for (const d of draws) {
+          for (const n of d.nums) {
+            if (freq[n] !== undefined) freq[n]++;
+          }
+        }
+        const out = {};
+        for (const k of ["EE", "OO", "EO", "OE"]) {
+          out[k] = [...GROUPS_49[k]].sort((a, b) => freq[b] - freq[a] || a - b).slice(0, topN);
+        }
+        return out;
+      }
+
+      function generateCombos() {
+        const ee = Number(document.getElementById("cntEE").value || 0);
+        const oo = Number(document.getElementById("cntOO").value || 0);
+        const eo = Number(document.getElementById("cntEO").value || 0);
+        const oe = Number(document.getElementById("cntOE").value || 0);
+        const total = ee + oo + eo + oe;
+        if (total !== 6) {
+          showToast("စုံစုံ + မမ + စုံမ + မစုံ စုစုပေါင်း ၆ လုံး ဖြစ်ရပါမည်။", "error");
+          return;
+        }
+        const hotOnly = document.getElementById("hotOnlyComboCheck")?.checked && draws.length > 0;
+        const pools = hotOnly ? getTopPoolByCategory(Math.max(6, ee, oo, eo, oe)) : GROUPS_49;
+
+        const count = Number(document.getElementById("comboTicketCount").value || 10);
+        const tickets = [];
+        const seen = new Set();
+        let attempts = 0;
+
+        while (tickets.length < count && attempts < 300) {
+          attempts++;
+          const picked = [
+            ...sampleRandom(pools.EE, ee),
+            ...sampleRandom(pools.OO, oo),
+            ...sampleRandom(pools.EO, eo),
+            ...sampleRandom(pools.OE, oe)
+          ].sort((a, b) => a - b);
+          const key = picked.map(pad2).join(" ");
+          if (!seen.has(key)) {
+            seen.add(key);
+            tickets.push(picked);
+          }
+        }
+
+        generatedCombos = tickets;
+        const container = document.getElementById("generatedCombosContainer");
+        container.innerHTML = tickets.map((t, idx) => {
+          const text = t.map(pad2).join(" ");
+          const sum = t.reduce((a, b) => a + b, 0);
+          return `<div class="bg-white/10 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-blue-200 font-bold">#${idx + 1}</span>
+              <button type="button" data-load-ticket="${text}" class="load-ticket-btn num-chip font-extrabold text-amber-300 hover:underline text-sm sm:text-base">${text}</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-blue-200">Sum: ${sum}</span>
+              <button type="button" data-save-ticket="${text}" class="save-ticket-btn text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition">⭐ Save</button>
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      let statsDayFilter = "all";
+
+      function getDrawWeekday(d) {
+        const s = String(d?.date || "");
+        let m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDay();
+        m = s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+        if (m) {
+          const yr = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+          return new Date(yr, Number(m[2]) - 1, Number(m[1])).getDay();
+        }
+        m = s.match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{4})/i);
+        if (m) {
+          const dt = new Date(`${m[2]} ${m[1]}, ${m[3]}`);
+          return Number.isNaN(dt.getTime()) ? null : dt.getDay();
+        }
+        return null;
+      }
+
+      function computeFreqMap(drawList) {
+        const freq = {};
+        ALL_49.forEach((n) => { freq[n] = 0; });
+        for (const d of drawList) {
+          for (const n of d.nums) freq[n]++;
+        }
+        return freq;
+      }
+
+      function pickBalanced2211(freq) {
+        const byCat = { EE: [], OO: [], EO: [], OE: [] };
+        for (const k of ["EE", "OO", "EO", "OE"]) {
+          byCat[k] = [...GROUPS_49[k]].sort((a, b) => freq[b] - freq[a] || a - b);
+        }
+        return [
+          byCat.EE[0], byCat.EE[1],
+          byCat.OO[0], byCat.OO[1],
+          byCat.EO[0], byCat.OE[0]
+        ].sort((a, b) => a - b);
+      }
+
+      function updateQuickSamples() {
+        if (draws.length === 0) return;
+        const allFreq = computeFreqMap(draws);
+        const allSorted = [...ALL_49].sort((a, b) => allFreq[b] - allFreq[a] || a - b);
+        const top6 = allSorted.slice(0, 6);
+        const n7 = allSorted[6];
+        const n8 = allSorted[7];
+
+        const setBtn = (id, nums, labelPrefix) => {
+          const el = document.getElementById(id);
+          if (!el || !nums.length) return;
+          const str = [...nums].sort((a, b) => a - b).map(pad2).join(" ");
+          el.dataset.sample = str;
+          el.textContent = `${labelPrefix} (${str})`;
+        };
+
+        const setSysBtn = (id, base6, extra) => {
+          const el = document.getElementById(id);
+          if (!el || !extra) return;
+          const str = [...base6, extra].sort((a, b) => a - b).map(pad2).join(" ");
+          el.dataset.sample = str;
+          el.textContent = `🔥 System 7 (+${pad2(extra)})`;
+        };
+
+        setBtn("sampleHot1Btn", top6, "🔥 #1 Hot");
+        setSysBtn("sampleSys7ABtn", top6, n7);
+        setSysBtn("sampleSys7BBtn", top6, n8);
+
+        const thuDraws = draws.filter((d) => getDrawWeekday(d) === 4);
+        if (thuDraws.length > 0) {
+          const thuFreq = computeFreqMap(thuDraws);
+          const thuTop6 = [...ALL_49].sort((a, b) => thuFreq[b] - thuFreq[a] || a - b).slice(0, 6);
+          setBtn("sampleThuHotBtn", thuTop6, "📅 Thu Hot");
+          setBtn("sampleThuBalBtn", pickBalanced2211(thuFreq), "⚖️ Thu 2-2-1-1");
+        }
+
+        const monDraws = draws.filter((d) => getDrawWeekday(d) === 1);
+        if (monDraws.length > 0) {
+          const monFreq = computeFreqMap(monDraws);
+          const monTop6 = [...ALL_49].sort((a, b) => monFreq[b] - monFreq[a] || a - b).slice(0, 6);
+          setBtn("sampleMonHotBtn", monTop6, "📅 Mon Hot");
+          setBtn("sampleMonBalBtn", pickBalanced2211(monFreq), "⚖️ Mon 2-2-1-1");
+        }
+      }
+
+      function renderStats() {
+        const groupCards = document.getElementById("statsGroupCards");
+        const numGrid = document.getElementById("statsNumbersGrid");
+        const topHotBanner = document.getElementById("statsTopHotBanner");
+        const topPerCatEl = document.getElementById("statsTopPerCat");
+
+
+        const filteredDraws = statsDayFilter === "all"
+          ? draws
+          : draws.filter((d) => getDrawWeekday(d) === (statsDayFilter === "mon" ? 1 : 4));
+
+        const dayLabel = statsDayFilter === "mon"
+          ? "📅 တနင်္လာနေ့ (Monday)"
+          : statsDayFilter === "thu"
+            ? "📅 ကြာသပတေးနေ့ (Thursday)"
+            : "🌐 ပွဲစဉ်အားလုံး (All Days)";
+
+        if (filteredDraws.length === 0) {
+          if (topHotBanner) topHotBanner.innerHTML = "";
+          groupCards.innerHTML = "";
+          if (topPerCatEl) topPerCatEl.innerHTML = "";
+          numGrid.innerHTML = `<div class="col-span-full bg-white/5 rounded-xl p-6 text-center text-sm text-blue-100">
+            ${draws.length === 0 ? "Hot/Cold ခွဲခြမ်းစိတ်ဖြာမှု ကြည့်ရန် TOTO Result များကို အရင်ထည့်သွင်းပါ။" : `${dayLabel} အတွက် TOTO Result မရှိသေးပါ။`}
+          </div>`;
+          return;
+        }
+
+        const catCounts = { EE: 0, OO: 0, EO: 0, OE: 0 };
+        const freq = {};
+        ALL_49.forEach((n) => { freq[n] = 0; });
+
+        for (const d of filteredDraws) {
+          for (const n of d.nums) {
+            freq[n]++;
+            catCounts[classifyNumber(n)]++;
+          }
+        }
+
+        const sortedHot = [...ALL_49].sort((a, b) => freq[b] - freq[a] || a - b);
+        const top10Hot = sortedHot.slice(0, 10);
+        const top6Sample = sortedHot.slice(0, 6).sort((a, b) => a - b).map(pad2).join(" ");
+
+        if (topHotBanner) {
+          topHotBanner.innerHTML = `
+            <div class="bg-amber-400/15 border border-amber-300/35 rounded-xl p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-amber-300">${dayLabel} — 🔥 Top 10 Hot ဂဏန်းများ (${filteredDraws.length} ပွဲ)</div>
+                  <div class="text-[11px] text-blue-100 mt-0.5">အထွက်အများဆုံး ၆ လုံးတွဲ: <span class="num-chip font-bold text-white">${top6Sample}</span></div>
+                </div>
+                <button id="useTopHotSampleBtn" type="button" data-sample="${top6Sample}" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-lg transition cursor-pointer shadow">
+                  ⚡ Top 6 တွဲ စစ်မည်
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${top10Hot.map((n, i) => `
+                  <div class="bg-blue-950/70 border ${i < 6 ? "border-amber-300/60" : "border-white/15"} rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+                    <span class="text-[10px] font-bold text-blue-200">#${i + 1}</span>
+                    <span class="num-chip font-extrabold text-sm text-amber-300">${pad2(n)}</span>
+                    <span class="text-[11px] font-semibold text-white">(${freq[n]}x)</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+          const useBtn = document.getElementById("useTopHotSampleBtn");
+          if (useBtn) {
+            useBtn.addEventListener("click", () => {
+              document.getElementById("ticketInput").value = top6Sample;
+              document.getElementById("clearTicketBtn")?.classList.remove("hidden");
+              switchTab("check");
+              renderTicketAnalysis();
+            });
+          }
+        }
+
+        groupCards.innerHTML = Object.entries(catCounts).map(([k, cnt]) => `
+          <div class="rounded-xl p-3.5 border ${CAT_META[k].badge}">
+            <div class="text-xs font-bold">${CAT_META[k].label}</div>
+            <div class="text-2xl font-extrabold text-white mt-0.5">${cnt} <span class="text-xs font-normal">ကြိမ်</span></div>
+          </div>
+        `).join("");
+
+        if (topPerCatEl) {
+          topPerCatEl.innerHTML = ["EE", "OO", "EO", "OE"].map((k) => {
+            const top5 = [...GROUPS_49[k]].sort((a, b) => freq[b] - freq[a] || a - b).slice(0, 5);
+            return `<div class="bg-white/10 rounded-xl p-3 space-y-1.5">
+              <div class="text-xs font-bold text-white">${CAT_META[k].label} — 🔥 Top 5</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${top5.map((n) => `<span class="num-chip bg-blue-950/60 text-amber-300 text-xs font-bold px-2 py-0.5 rounded-lg">${pad2(n)} <span class="text-blue-200 font-normal">(${freq[n]}x)</span></span>`).join("")}
+              </div>
+            </div>`;
+          }).join("");
+        }
+
+        const maxFreq = Math.max(1, ...Object.values(freq));
+        numGrid.innerHTML = ALL_49.map((n) => {
+          const cnt = freq[n];
+          const isHot = cnt === maxFreq && cnt > 0;
+          const cat = classifyNumber(n);
+          return `<div class="rounded-xl p-2 text-center border ${isHot ? "border-amber-400 bg-amber-400/20" : "border-white/10 bg-white/10"}">
+            <div class="num-chip font-extrabold text-sm text-white">${pad2(n)}</div>
+            <div class="text-[10px] font-bold text-amber-300">${cnt}x</div>
+            <div class="text-[9px] text-blue-200">${CAT_META[cat].label.split(" ")[0]}</div>
+          </div>`;
+        }).join("");
+      }
+
+      function renderWatchlist() {
+        document.getElementById("watchlistBadge").textContent = watchlist.length;
+        const container = document.getElementById("watchlistContainer");
+        if (watchlist.length === 0) {
+          container.innerHTML = `<div class="bg-white/5 rounded-xl p-6 text-center text-sm text-blue-100">Watchlist ထဲတွင် TOTO တွဲ မရှိသေးပါ။</div>`;
+          return;
+        }
+        container.innerHTML = watchlist.map((t, idx) => `
+          <div class="bg-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 mb-2">
+            <button type="button" data-load-ticket="${t}" class="load-ticket-btn num-chip font-extrabold text-amber-300 hover:underline text-sm sm:text-base">${t}</button>
+            <button type="button" data-del-watch="${idx}" class="del-watch-btn text-xs bg-rose-500/80 hover:bg-rose-500 text-white px-2.5 py-1 rounded-lg transition">✕</button>
+          </div>
+        `).join("");
+      }
+
+      function updateDataUI() {
+        const dot = document.getElementById("dataStatusDot");
+        const text = document.getElementById("dataStatusText");
+        const clearBtn = document.getElementById("clearDataBtn");
+        const preview = document.getElementById("loadedDrawsPreview");
+        const countEl = document.getElementById("loadedDrawsCount");
+        const listEl = document.getElementById("loadedDrawsList");
+
+        if (draws.length > 0) {
+          dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block";
+          text.textContent = `TOTO ပွဲစဉ် ${draws.length} ပွဲ ချိတ်ဆက်ထားပါသည်`;
+          clearBtn.classList.remove("hidden");
+          preview.classList.remove("hidden");
+          countEl.textContent = draws.length;
+          listEl.innerHTML = draws.slice(0, 100).map((d) => `
+            <div class="bg-blue-950/50 rounded-lg px-3 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2">
+              <span class="text-amber-300 font-bold">${escapeHtml(d.date || "Draw")}</span>
+              <span class="num-chip text-white font-semibold">${d.nums.map(pad2).join(" ")} ${d.add ? `<span class="text-sky-300">+${pad2(d.add)}</span>` : ""}</span>
+            </div>
+          `).join("");
+        } else {
+          dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 inline-block";
+          text.textContent = "TOTO Result စာရင်း မထည့်ရသေးပါ (စုံစုံ/မမ/စုံမ ခွဲခြမ်းစိတ်ဖြာမှုသာ ပြသပါမည်)";
+          clearBtn.classList.add("hidden");
+          preview.classList.add("hidden");
+        }
+      }
+
+      function setDraws(newDraws, label = "") {
+        draws = newDraws;
+        saveJson(DRAWS_KEY, draws);
+        updateDataUI();
+        updateQuickSamples();
+        renderTicketAnalysis();
+        render49Matrix();
+        renderStats();
+        if (label) {
+          showToast(`✅ ${label} မှ TOTO ပွဲစဉ် ${draws.length} ပွဲ တင်ပြီးပါပြီ။`, "success");
+        }
+      }
+
+      function parseTotoText(text) {
+        const lines = String(text || "").split(/\r?\n/);
+        const parsed = [];
+        let pendingDate = "";
+        let pendingNums = [];
+        let pendingAdd = null;
+
+        const dateRegex = /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}|\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})/i;
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line || /https?:\/\//i.test(line)) continue;
+
+          const dMatch = line.match(dateRegex);
+          if (dMatch) {
+            if (pendingNums.length === 6) {
+              parsed.push({ date: pendingDate, nums: pendingNums, add: pendingAdd });
+              pendingNums = [];
+              pendingAdd = null;
+            }
+            pendingDate = dMatch[1].trim();
+          }
+
+          const cleanLine = dMatch ? line.replace(dMatch[0], " ") : line;
+          const numsOnLine = [];
+          for (const tok of cleanLine.replace(/,/g, " ").split(/\s+/)) {
+            if (/^\d{1,2}$/.test(tok)) {
+              const v = Number(tok);
+              if (v >= 1 && v <= 49) numsOnLine.push(v);
+            }
+          }
+
+          if (/additional/i.test(line) && numsOnLine.length >= 1) {
+            pendingAdd = numsOnLine[0];
+            if (pendingNums.length === 6) {
+              parsed.push({ date: pendingDate, nums: pendingNums, add: pendingAdd });
+              pendingNums = [];
+              pendingAdd = null;
+            }
+          } else if (numsOnLine.length >= 6) {
+            parsed.push({
+              date: pendingDate,
+              nums: numsOnLine.slice(0, 6),
+              add: numsOnLine.length >= 7 ? numsOnLine[6] : null
+            });
+            pendingNums = [];
+            pendingAdd = null;
+          } else if (numsOnLine.length > 0) {
+            pendingNums.push(...numsOnLine);
+            if (pendingNums.length >= 6) {
+              parsed.push({
+                date: pendingDate,
+                nums: pendingNums.slice(0, 6),
+                add: pendingNums.length >= 7 ? pendingNums[6] : pendingAdd
+              });
+              pendingNums = [];
+              pendingAdd = null;
+            }
+          }
+        }
+        if (pendingNums.length === 6) {
+          parsed.push({ date: pendingDate, nums: pendingNums, add: pendingAdd });
+        }
+        return parsed;
+      }
+
+      function handleExcelFile(file) {
+        if (!file) return;
+        if (typeof XLSX === "undefined") {
+          showToast("Excel ဖတ်သည့် Library မတက်သေးပါ။", "error");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: "array" });
+            const extracted = [];
+            for (const sName of wb.SheetNames) {
+              const rows = XLSX.utils.sheet_to_json(wb.Sheets[sName], { header: 1, raw: false });
+              for (const row of rows) {
+                let rowDate = "";
+                const nums = [];
+                for (const cell of row) {
+                  if (cell === null || cell === undefined) continue;
+                  const s = String(cell).trim();
+                  if (/^\d{4}[-/]\d{1,2}[-/]\d{1,2}$/.test(s) || /^\d{1,2}[-/]\d{1,2}[-/]\d{2,4}$/.test(s)) {
+                    rowDate = s;
+                  } else if (/^\d{1,2}$/.test(s)) {
+                    const v = Number(s);
+                    if (v >= 1 && v <= 49) nums.push(v);
+                  }
+                }
+                if (nums.length >= 6) {
+                  extracted.push({ date: rowDate, nums: nums.slice(0, 6), add: nums[6] || null });
+                }
+              }
+            }
+            if (extracted.length === 0) {
+              showToast(`"${file.name}" ထဲတွင် TOTO 6-Number တန်းများ မတွေ့ပါ။`, "error");
+            } else {
+              setDraws(extracted, file.name);
+            }
+          } catch (err) {
+            showToast("Excel ဖိုင် ဖတ်ရာတွင် အမှားအယွင်း ဖြစ်ပွားပါသည်။", "error");
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      function switchTab(tabName) {
+        if (tabName === "monHot") statsDayFilter = "mon";
+        else if (tabName === "thuHot") statsDayFilter = "thu";
+        else if (tabName === "stats") statsDayFilter = "all";
+
+        const activeViewKey = (tabName === "monHot" || tabName === "thuHot") ? "stats" : tabName;
+        const views = {
+          check: document.getElementById("viewCheck"),
+          matrix: document.getElementById("viewMatrix"),
+          combo: document.getElementById("viewCombo"),
+          stats: document.getElementById("viewStats"),
+          watchlist: document.getElementById("viewWatchlist"),
+          data: document.getElementById("viewData")
+        };
+        const btns = {
+          check: document.getElementById("tabCheckBtn"),
+          matrix: document.getElementById("tabMatrixBtn"),
+          combo: document.getElementById("tabComboBtn"),
+          stats: document.getElementById("tabStatsBtn"),
+          monHot: document.getElementById("tabMonHotBtn"),
+          thuHot: document.getElementById("tabThuHotBtn"),
+          watchlist: document.getElementById("tabWatchlistBtn"),
+          data: document.getElementById("tabDataBtn")
+        };
+        for (const [k, v] of Object.entries(views)) {
+          if (k === activeViewKey) v.classList.remove("hidden");
+          else v.classList.add("hidden");
+        }
+        for (const [k, btn] of Object.entries(btns)) {
+          if (!btn) continue;
+          btn.className = k === tabName
+            ? "tab-btn tab-btn-active px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs whitespace-nowrap flex items-center justify-center gap-1 cursor-pointer"
+            : "tab-btn tab-btn-idle px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs whitespace-nowrap flex items-center justify-center gap-1 cursor-pointer";
+        }
+        if (activeViewKey === "stats") renderStats();
+      }
+
+      function applyTheme(theme) {
+        const btn = document.getElementById("themeToggleBtn");
+        if (theme === "light") {
+          document.body.classList.add("theme-light");
+          btn.textContent = "🌙 Blue";
+        } else {
+          document.body.classList.remove("theme-light");
+          btn.textContent = "☀️ Light";
+        }
+      }
+
+      // Event Listeners
+      document.getElementById("tabCheckBtn").addEventListener("click", () => switchTab("check"));
+      document.getElementById("tabMatrixBtn").addEventListener("click", () => switchTab("matrix"));
+      document.getElementById("tabComboBtn").addEventListener("click", () => switchTab("combo"));
+      document.getElementById("tabStatsBtn").addEventListener("click", () => switchTab("stats"));
+      document.getElementById("tabMonHotBtn").addEventListener("click", () => switchTab("monHot"));
+      document.getElementById("tabThuHotBtn").addEventListener("click", () => switchTab("thuHot"));
+      document.getElementById("tabWatchlistBtn").addEventListener("click", () => switchTab("watchlist"));
+      document.getElementById("tabDataBtn").addEventListener("click", () => switchTab("data"));
+      document.getElementById("goToDataFromStatsBtn").addEventListener("click", () => switchTab("data"));
+
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const next = document.body.classList.contains("theme-light") ? "blue" : "light";
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      });
+
+      document.getElementById("ticketForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        renderTicketAnalysis();
+      });
+      document.getElementById("ticketInput").addEventListener("input", (e) => {
+        const el = e.target;
+        const isDeleting = e.inputType && e.inputType.startsWith("delete");
+        if (!isDeleting && el.selectionStart === el.value.length) {
+          if (/\d{3,}/.test(el.value)) {
+            const tokens = el.value.replace(/,/g, " ").split(/\s+/).filter(Boolean);
+            const expanded = [];
+            for (const t of tokens) {
+              if (/^\d{3,}$/.test(t)) expanded.push(...(t.match(/.{1,2}/g) || []));
+              else expanded.push(t);
+            }
+            const last = expanded[expanded.length - 1] || "";
+            el.value = expanded.join(" ") + (/^\d{2}$/.test(last) ? " " : "");
+          } else if (/(?:^|[\s,])\d{2}$/.test(el.value)) {
+            el.value = el.value + " ";
+          }
+        }
+        renderTicketAnalysis();
+        render49Matrix();
+      });
+      document.getElementById("clearTicketBtn").addEventListener("click", () => {
+        const el = document.getElementById("ticketInput");
+        el.value = "";
+        renderTicketAnalysis();
+        render49Matrix();
+        el.focus();
+      });
+      document.querySelectorAll(".sample-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("ticketInput").value = btn.dataset.sample;
+          renderTicketAnalysis();
+          render49Matrix();
+        });
+      });
+
+      document.getElementById("saveTicketBtn").addEventListener("click", () => {
+        const nums = parseTicketInput();
+        if (nums.length < 6) {
+          showToast("အနည်းဆုံး ဂဏန်း ၆ လုံး ရွေးချယ်ပါ။", "error");
+          return;
+        }
+        const str = nums.map(pad2).join(" ");
+        if (!watchlist.includes(str)) {
+          watchlist.push(str);
+          saveJson(WATCHLIST_KEY, watchlist);
+          renderWatchlist();
+          showToast(`⭐ "${str}" ကို Watchlist ထဲ သိမ်းဆည်းပြီးပါပြီ။`, "success");
+        } else {
+          showToast("ဤတွဲသည် Watchlist ထဲတွင် ရှိပြီးသား ဖြစ်ပါသည်။", "info");
+        }
+      });
+
+      document.getElementById("clearSelectionBtn").addEventListener("click", () => {
+        document.getElementById("ticketInput").value = "";
+        renderTicketAnalysis();
+        render49Matrix();
+      });
+
+      ["cntEE", "cntOO", "cntEO", "cntOE"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateComboSumHint);
+      });
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [ee, oo, eo, oe] = btn.dataset.preset.split(",");
+          document.getElementById("cntEE").value = ee;
+          document.getElementById("cntOO").value = oo;
+          document.getElementById("cntEO").value = eo;
+          document.getElementById("cntOE").value = oe;
+          updateComboSumHint();
+          generateCombos();
+        });
+      });
+      document.getElementById("generateCombosBtn").addEventListener("click", generateCombos);
+      document.getElementById("copyCombosBtn").addEventListener("click", () => {
+        if (generatedCombos.length === 0) return showToast("Combo အရင်ထုတ်ပါ။", "error");
+        copyText(generatedCombos.map((t) => t.map(pad2).join(" ")).join("\n"), "📋 Combo များကို Copy ကူးပြီးပါပြီ။");
+      });
+      document.getElementById("exportCombosCsvBtn").addEventListener("click", () => {
+        if (generatedCombos.length === 0) return showToast("Combo အရင်ထုတ်ပါ။", "error");
+        const rows = [["Ticket", "N1", "N2", "N3", "N4", "N5", "N6"]];
+        generatedCombos.forEach((t, i) => rows.push([i + 1, ...t.map(pad2)]));
+        downloadCsv("toto_combos.csv", rows);
+        showToast("⬇️ toto_combos.csv ကို Download ဆွဲပြီးပါပြီ။", "success");
+      });
+
+      document.body.addEventListener("click", (e) => {
+        const pick = e.target.closest(".pick-num-btn");
+        if (pick) {
+          const val = Number(pick.dataset.pick);
+          const cur = parseTicketInput();
+          const idx = cur.indexOf(val);
+          if (idx >= 0) cur.splice(idx, 1);
+          else cur.push(val);
+          cur.sort((a, b) => a - b);
+          document.getElementById("ticketInput").value = cur.map(pad2).join(" ");
+          renderTicketAnalysis();
+          render49Matrix();
+          return;
+        }
+        const loadBtn = e.target.closest(".load-ticket-btn");
+        if (loadBtn) {
+          document.getElementById("ticketInput").value = loadBtn.dataset.loadTicket;
+          switchTab("check");
+          renderTicketAnalysis();
+          render49Matrix();
+          return;
+        }
+        const saveBtn = e.target.closest(".save-ticket-btn");
+        if (saveBtn) {
+          const str = saveBtn.dataset.saveTicket;
+          if (!watchlist.includes(str)) {
+            watchlist.push(str);
+            saveJson(WATCHLIST_KEY, watchlist);
+            renderWatchlist();
+            showToast(`⭐ "${str}" ကို Watchlist ထဲ သိမ်းဆည်းပြီးပါပြီ။`, "success");
+          }
+          return;
+        }
+        const delW = e.target.closest(".del-watch-btn");
+        if (delW) {
+          watchlist.splice(Number(delW.dataset.delWatch), 1);
+          saveJson(WATCHLIST_KEY, watchlist);
+          renderWatchlist();
+        }
+      });
+
+      document.getElementById("quickExcelInput").addEventListener("change", (e) => {
+        handleExcelFile(e.target.files[0]);
+        e.target.value = "";
+      });
+      document.getElementById("mainExcelInput").addEventListener("change", (e) => {
+        handleExcelFile(e.target.files[0]);
+        e.target.value = "";
+      });
+
+      const dropZone = document.getElementById("dropZone");
+      dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("border-amber-400"); });
+      dropZone.addEventListener("dragleave", () => dropZone.classList.remove("border-amber-400"));
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("border-amber-400");
+        if (e.dataTransfer.files[0]) handleExcelFile(e.dataTransfer.files[0]);
+      });
+
+      const manualTotoEl = document.getElementById("manualTotoInput");
+      const clearManualTotoBtn = document.getElementById("clearManualTotoBtn");
+      if (manualTotoEl && clearManualTotoBtn) {
+        manualTotoEl.addEventListener("input", () => {
+          clearManualTotoBtn.classList.toggle("hidden", manualTotoEl.value.length === 0);
+        });
+        clearManualTotoBtn.addEventListener("click", () => {
+          manualTotoEl.value = "";
+          clearManualTotoBtn.classList.add("hidden");
+          manualTotoEl.focus();
+        });
+      }
+
+      document.getElementById("saveTotoManualBtn").addEventListener("click", () => {
+        const parsed = parseTotoText(document.getElementById("manualTotoInput").value);
+        if (parsed.length === 0) {
+          showToast("TOTO ဂဏန်း ၆ လုံးတွဲ မတွေ့ပါ။", "error");
+          return;
+        }
+        const shouldAppend = document.getElementById("appendTotoCheck").checked;
+        setDraws(shouldAppend ? [...parsed, ...draws] : parsed, "Manual Paste");
+        document.getElementById("manualTotoInput").value = "";
+        document.getElementById("clearManualTotoBtn")?.classList.add("hidden");
+        switchTab("check");
+      });
+
+      const DEC_2026_OFFICIAL_DRAWS = [{"date": "2026-12-17 (Draw 4244)", "nums": [6, 11, 22, 25, 35, 39], "add": 29}, {"date": "2026-12-14 (Draw 4243)", "nums": [7, 9, 17, 18, 45, 49], "add": 2}, {"date": "2026-12-10 (Draw 4242)", "nums": [16, 19, 28, 30, 38, 39], "add": 18}, {"date": "2026-12-07 (Draw 4241)", "nums": [12, 14, 20, 21, 47, 48], "add": 40}, {"date": "2026-12-03 (Draw 4240)", "nums": [6, 8, 9, 22, 34, 46], "add": 14}, {"date": "2026-11-30 (Draw 4239)", "nums": [5, 7, 9, 14, 48, 49], "add": 17}, {"date": "2026-11-26 (Draw 4238)", "nums": [15, 17, 24, 34, 46, 48], "add": 31}, {"date": "2026-11-23 (Draw 4237)", "nums": [25, 27, 37, 43, 47, 49], "add": 17}, {"date": "2026-11-19 (Draw 4236)", "nums": [8, 26, 28, 37, 41, 42], "add": 34}, {"date": "2026-11-16 (Draw 4235)", "nums": [2, 22, 24, 31, 36, 43], "add": 41}, {"date": "2026-11-12 (Draw 4234)", "nums": [17, 24, 30, 31, 44, 49], "add": 32}, {"date": "2026-11-09 (Draw 4233)", "nums": [5, 27, 29, 38, 40, 43], "add": 4}, {"date": "2026-11-05 (Draw 4232)", "nums": [6, 13, 31, 34, 40, 45], "add": 20}, {"date": "2026-11-02 (Draw 4231)", "nums": [8, 10, 19, 37, 40, 48], "add": 38}, {"date": "2026-10-29 (Draw 4230)", "nums": [5, 9, 19, 31, 41, 48], "add": 27}, {"date": "2026-10-26 (Draw 4229)", "nums": [4, 11, 23, 39, 46, 48], "add": 12}, {"date": "2026-10-22 (Draw 4228)", "nums": [12, 17, 25, 34, 43, 47], "add": 21}, {"date": "2026-10-19 (Draw 4227)", "nums": [2, 15, 19, 20, 27, 30], "add": 5}, {"date": "2026-10-15 (Draw 4226)", "nums": [9, 11, 29, 41, 42, 45], "add": 14}, {"date": "2026-10-12 (Draw 4225)", "nums": [8, 18, 21, 24, 30, 33], "add": 23}, {"date": "2026-10-08 (Draw 4224)", "nums": [9, 18, 24, 27, 31, 35], "add": 11}, {"date": "2026-10-05 (Draw 4223)", "nums": [3, 13, 20, 30, 48, 49], "add": 23}, {"date": "2026-10-01 (Draw 4222)", "nums": [5, 8, 11, 24, 26, 43], "add": 20}, {"date": "2026-09-28 (Draw 4221)", "nums": [14, 22, 25, 27, 34, 37], "add": 18}, {"date": "2026-09-24 (Draw 4220)", "nums": [7, 12, 20, 25, 44, 47], "add": 2}, {"date": "2026-09-21 (Draw 4219)", "nums": [12, 29, 39, 42, 43, 48], "add": 26}, {"date": "2026-09-17 (Draw 4218)", "nums": [17, 19, 23, 35, 36, 39], "add": 49}, {"date": "2026-09-14 (Draw 4217)", "nums": [6, 7, 8, 16, 18, 35], "add": 31}, {"date": "2026-09-10 (Draw 4216)", "nums": [6, 16, 26, 30, 39, 42], "add": 27}, {"date": "2026-09-07 (Draw 4215)", "nums": [4, 7, 13, 23, 27, 32], "add": 48}, {"date": "2026-09-03 (Draw 4214)", "nums": [29, 33, 39, 42, 43, 44], "add": 49}, {"date": "2026-08-31 (Draw 4213)", "nums": [7, 26, 33, 39, 41, 46], "add": 11}, {"date": "2026-08-27 (Draw 4212)", "nums": [8, 9, 14, 17, 35, 40], "add": 18}, {"date": "2026-08-24 (Draw 4211)", "nums": [13, 22, 26, 38, 39, 44], "add": 6}, {"date": "2026-08-20 (Draw 4210)", "nums": [3, 18, 19, 25, 27, 48], "add": 40}, {"date": "2026-08-17 (Draw 4209)", "nums": [9, 16, 22, 24, 33, 47], "add": 8}, {"date": "2026-08-13 (Draw 4208)", "nums": [4, 11, 22, 32, 40, 49], "add": 37}, {"date": "2026-08-10 (Draw 4207)", "nums": [3, 6, 17, 32, 33, 39], "add": 7}, {"date": "2026-08-07 (Draw 4206)", "nums": [5, 7, 30, 33, 36, 46], "add": 44}, {"date": "2026-08-03 (Draw 4205)", "nums": [9, 29, 30, 35, 36, 40], "add": 11}, {"date": "2026-07-30 (Draw 4204)", "nums": [4, 7, 16, 23, 30, 32], "add": 8}, {"date": "2026-07-27 (Draw 4203)", "nums": [22, 23, 30, 36, 44, 48], "add": 28}, {"date": "2026-07-23 (Draw 4202)", "nums": [8, 11, 17, 21, 37, 48], "add": 35}, {"date": "2026-07-20 (Draw 4201)", "nums": [1, 8, 11, 14, 33, 43], "add": 44}, {"date": "2026-07-16 (Draw 4200)", "nums": [6, 27, 28, 41, 43, 44], "add": 19}, {"date": "2026-07-13 (Draw 4199)", "nums": [14, 22, 32, 33, 36, 46], "add": 42}, {"date": "2026-07-09 (Draw 4198)", "nums": [23, 27, 31, 38, 42, 47], "add": 29}, {"date": "2026-07-06 (Draw 4197)", "nums": [8, 25, 34, 37, 39, 46], "add": 44}, {"date": "2026-07-02 (Draw 4196)", "nums": [5, 7, 11, 37, 46, 49], "add": 16}, {"date": "2026-06-29 (Draw 4195)", "nums": [6, 11, 22, 23, 31, 34], "add": 14}, {"date": "2026-06-25 (Draw 4194)", "nums": [4, 21, 23, 28, 31, 39], "add": 41}, {"date": "2026-06-22 (Draw 4193)", "nums": [4, 11, 15, 16, 21, 39], "add": 20}, {"date": "2026-06-18 (Draw 4192)", "nums": [2, 7, 11, 19, 20, 42], "add": 23}, {"date": "2026-06-15 (Draw 4191)", "nums": [9, 16, 27, 28, 32, 49], "add": 18}, {"date": "2026-06-11 (Draw 4190)", "nums": [14, 16, 21, 22, 35, 38], "add": 36}, {"date": "2026-06-08 (Draw 4189)", "nums": [10, 15, 28, 39, 40, 46], "add": 12}, {"date": "2026-06-04 (Draw 4188)", "nums": [3, 5, 20, 23, 26, 27], "add": 28}, {"date": "2026-06-01 (Draw 4187)", "nums": [2, 19, 26, 29, 33, 36], "add": 21}, {"date": "2026-05-28 (Draw 4186)", "nums": [10, 13, 30, 35, 38, 44], "add": 15}, {"date": "2026-05-25 (Draw 4185)", "nums": [11, 12, 24, 33, 38, 46], "add": 30}, {"date": "2026-05-21 (Draw 4184)", "nums": [11, 18, 25, 36, 39, 49], "add": 41}, {"date": "2026-05-18 (Draw 4183)", "nums": [7, 18, 32, 37, 41, 44], "add": 19}, {"date": "2026-05-14 (Draw 4182)", "nums": [4, 8, 21, 25, 43, 46], "add": 32}, {"date": "2026-05-11 (Draw 4181)", "nums": [6, 10, 25, 26, 34, 40], "add": 30}, {"date": "2026-05-07 (Draw 4180)", "nums": [2, 3, 8, 16, 20, 47], "add": 10}, {"date": "2026-05-04 (Draw 4179)", "nums": [7, 18, 19, 30, 36, 48], "add": 11}, {"date": "2026-04-30 (Draw 4178)", "nums": [2, 6, 7, 31, 35, 39], "add": 15}, {"date": "2026-04-27 (Draw 4177)", "nums": [3, 11, 13, 22, 28, 48], "add": 21}, {"date": "2026-04-23 (Draw 4176)", "nums": [3, 5, 15, 23, 37, 42], "add": 48}, {"date": "2026-04-20 (Draw 4175)", "nums": [3, 5, 9, 23, 43, 49], "add": 8}, {"date": "2026-04-16 (Draw 4174)", "nums": [1, 3, 6, 12, 21, 41], "add": 18}, {"date": "2026-04-13 (Draw 4173)", "nums": [4, 8, 10, 15, 16, 26], "add": 17}, {"date": "2026-04-09 (Draw 4172)", "nums": [1, 2, 6, 9, 44, 48], "add": 24}, {"date": "2026-04-06 (Draw 4171)", "nums": [14, 23, 29, 30, 39, 48], "add": 12}, {"date": "2026-04-02 (Draw 4170)", "nums": [1, 7, 8, 23, 30, 33], "add": 21}, {"date": "2026-03-30 (Draw 4169)", "nums": [4, 12, 26, 30, 46, 47], "add": 6}, {"date": "2026-03-26 (Draw 4168)", "nums": [4, 7, 22, 29, 33, 46], "add": 48}, {"date": "2026-03-23 (Draw 4167)", "nums": [4, 25, 28, 33, 43, 48], "add": 31}, {"date": "2026-03-19 (Draw 4166)", "nums": [3, 27, 34, 35, 38, 49], "add": 17}, {"date": "2026-03-16 (Draw 4165)", "nums": [6, 14, 18, 22, 35, 36], "add": 13}, {"date": "2026-03-12 (Draw 4164)", "nums": [12, 25, 33, 40, 43, 46], "add": 21}, {"date": "2026-03-09 (Draw 4163)", "nums": [7, 13, 14, 17, 40, 44], "add": 35}, {"date": "2026-03-05 (Draw 4162)", "nums": [1, 5, 12, 15, 22, 42], "add": 37}, {"date": "2026-03-02 (Draw 4161)", "nums": [6, 8, 28, 37, 41, 49], "add": 40}, {"date": "2026-02-27 (Draw 4160)", "nums": [5, 9, 20, 23, 45, 46], "add": 7}, {"date": "2026-02-23 (Draw 4159)", "nums": [24, 26, 30, 32, 37, 47], "add": 2}, {"date": "2026-02-19 (Draw 4158)", "nums": [8, 16, 17, 34, 38, 48], "add": 25}, {"date": "2026-02-16 (Draw 4157)", "nums": [13, 24, 28, 34, 37, 44], "add": 29}, {"date": "2026-02-13 (Draw 4156)", "nums": [10, 15, 25, 43, 45, 49], "add": 4}, {"date": "2026-02-09 (Draw 4155)", "nums": [10, 15, 29, 31, 33, 49], "add": 30}, {"date": "2026-02-05 (Draw 4154)", "nums": [6, 18, 24, 26, 36, 48], "add": 5}, {"date": "2026-02-02 (Draw 4153)", "nums": [4, 19, 40, 41, 46, 47], "add": 20}, {"date": "2026-01-29 (Draw 4152)", "nums": [11, 13, 16, 31, 42, 48], "add": 21}, {"date": "2026-01-26 (Draw 4151)", "nums": [10, 11, 13, 26, 32, 39], "add": 44}, {"date": "2026-01-22 (Draw 4150)", "nums": [6, 22, 27, 32, 37, 44], "add": 19}, {"date": "2026-01-19 (Draw 4149)", "nums": [4, 11, 21, 23, 31, 35], "add": 48}, {"date": "2026-01-15 (Draw 4148)", "nums": [16, 32, 34, 35, 36, 41], "add": 14}, {"date": "2026-01-12 (Draw 4147)", "nums": [1, 9, 16, 18, 35, 43], "add": 12}, {"date": "2026-01-08 (Draw 4146)", "nums": [3, 14, 15, 17, 25, 27], "add": 31}, {"date": "2026-01-05 (Draw 4145)", "nums": [5, 20, 35, 39, 40, 49], "add": 27}, {"date": "2026-01-02 (Draw 4144)", "nums": [11, 18, 20, 32, 38, 39], "add": 34}];
+
+      document.getElementById("loadDemoTotoBtn").addEventListener("click", () => {
+        setDraws(DEC_2026_OFFICIAL_DRAWS, "2026 TOTO Draws (101 ပွဲ)");
+        switchTab("check");
+      });
+
+      function clearAllDraws() {
+        setDraws([]);
+        showToast("TOTO Result စာရင်းကို ဖျက်လိုက်ပါပြီ။", "info");
+      }
+      document.getElementById("clearDataBtn").addEventListener("click", clearAllDraws);
+      document.getElementById("clearDataBtn2").addEventListener("click", clearAllDraws);
+
+      document.getElementById("copyWatchlistBtn").addEventListener("click", () => {
+        if (watchlist.length === 0) return showToast("Watchlist ထဲတွင် နံပါတ် မရှိသေးပါ။", "error");
+        copyText(watchlist.join("\n"), "📋 Watchlist ကို Copy ကူးပြီးပါပြီ။");
+      });
+      document.getElementById("exportWatchlistCsvBtn").addEventListener("click", () => {
+        if (watchlist.length === 0) return showToast("Watchlist ထဲတွင် နံပါတ် မရှိသေးပါ။", "error");
+        const rows = [["Ticket_Number", "Numbers"]];
+        watchlist.forEach((t, i) => rows.push([i + 1, t]));
+        downloadCsv("toto_watchlist.csv", rows);
+        showToast("⬇️ toto_watchlist.csv ကို Download ဆွဲပြီးပါပြီ။", "success");
+      });
+      document.getElementById("clearWatchlistBtn").addEventListener("click", () => {
+        watchlist = [];
+        saveJson(WATCHLIST_KEY, watchlist);
+        renderWatchlist();
+        showToast("Watchlist ကို ရှင်းလင်းလိုက်ပါပြီ။", "info");
+      });
+
+      // Init
+      updateSgtClock();
+      setInterval(updateSgtClock, 1000);
+      try { applyTheme("light"); } catch (e) {}
+      watchlist = loadJson(WATCHLIST_KEY, null);
+      if (!Array.isArray(watchlist) || watchlist.length === 0) { watchlist = ["07 08 11 30 39 48", "07 08 11 22 30 39 48"]; }
+      draws = loadJson(DRAWS_KEY, null);
+      if (!Array.isArray(draws) || draws.length === 0) { draws = DEC_2026_OFFICIAL_DRAWS; }
+      else if (!draws.some((d) => String(d.date || "").includes("4244"))) { draws = [DEC_2026_OFFICIAL_DRAWS[0], ...draws]; saveJson(DRAWS_KEY, draws); }
+      updateDataUI();
+      renderTicketAnalysis();
+      render49Matrix();
+      document.getElementById("hotOnlyComboCheck").addEventListener("change", generateCombos);
+      document.getElementById("saveAllHot5Btn").addEventListener("click", () => {
+        let added = 0;
+        for (const t of HOT_2026_FIVE_SETS) {
+          if (!watchlist.includes(t)) {
+            watchlist.push(t);
+            added++;
+          }
+        }
+        saveJson(WATCHLIST_KEY, watchlist);
+        renderWatchlist();
+        showToast(added > 0 ? `⭐ 2026 Hot တွဲ ${added} ခု Watchlist ထဲ ထည့်ပြီးပါပြီ။` : "၅ တွဲလုံး Watchlist ထဲ ရှိပြီးသား ဖြစ်ပါသည်။", "success");
+      });
+      renderFeaturedHot5();
+      updateComboSumHint();
+      generateCombos();
+updateQuickSamples();
+      renderStats();
+      window.addEventListener("message", (e) => {
+        if (!e.data || e.data.type !== "SGTOTO_SYNC_DRAWS") return;
+        if (Array.isArray(e.data.draws) && e.data.draws.length > 0) {
+          const map = new Map();
+          const keyOf = (d) => {
+            const ds = String((d && d.date) || "");
+            const m = ds.match(/(\d{4}-\d{2}-\d{2})/);
+            if (m) return m[1];
+            const dm = ds.match(/Draw\s*(\d+)/i);
+            return dm ? "draw_" + dm[1] : ds.trim();
+          };
+          const sortMs = (d) => {
+            const ds = String((d && d.date) || "");
+            const m = ds.match(/(\d{4})-(\d{2})-(\d{2})/);
+            if (m) return new Date(+m[1], +m[2] - 1, +m[3]).getTime();
+            const dm = ds.match(/Draw\s*(\d+)/i);
+            return dm ? +dm[1] : 0;
+          };
+          // Seed with built-in 101 draws + current saved draws + incoming remote draws (remote wins per-date)
+          DEC_2026_OFFICIAL_DRAWS.forEach((d) => { if (d && d.nums && d.nums.length === 6) map.set(keyOf(d), d); });
+          (Array.isArray(draws) ? draws : []).forEach((d) => { if (d && d.nums && d.nums.length === 6) map.set(keyOf(d), d); });
+          e.data.draws.forEach((d) => { if (d && d.nums && d.nums.length === 6) map.set(keyOf(d), d); });
+          const merged = Array.from(map.values()).sort((a, b) => sortMs(b) - sortMs(a));
+          setDraws(merged, "");
+        }
+      });
+
+      renderWatchlist();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      let sx = 0, sy = 0, tracking = false;
+      function isScrollableX(el) {
+        while (el && el !== document.body && el !== document.documentElement) {
+          const st = window.getComputedStyle(el);
+          if ((st.overflowX === 'auto' || st.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 4) {
+            return true;
+          }
+          el = el.parentElement;
+        }
+        return false;
+      }
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) { tracking = false; return; }
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || isScrollableX(t))) {
+          tracking = false;
+          return;
+        }
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) >= 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          try {
+            window.parent.postMessage({ type: 'SG4D_SWIPE', dir: dx < 0 ? 1 : -1 }, '*');
+          } catch (err) {}
+        }
+      }, { passive: true });
+    })();
+  
+
+    // === TOTO Smart Covering Wheel Optimizer (#3) ===
+    (function initTotoWheel() {
+      const inp = document.getElementById('twPoolInput');
+      const hotBtn = document.getElementById('twAutoHotBtn');
+      const genBtn = document.getElementById('twGenBtn');
+      const statsEl = document.getElementById('twStatsRow');
+      const badgeEl = document.getElementById('twSavingsBadge');
+      const listEl = document.getElementById('twTicketsList');
+      const copyBtn = document.getElementById('twCopyBtn');
+      const saveBtn = document.getElementById('twSaveTopBtn');
+      if (!inp || !genBtn || !listEl) return;
+
+      let lastTickets = [];
+
+      function nCr(n, r) {
+        if (r > n) return 0;
+        let num = 1, den = 1;
+        for (let i = 1; i <= r; i++) { num *= (n - i + 1); den *= i; }
+        return Math.round(num / den);
+      }
+
+      function combos(arr, k) {
+        const out = [];
+        function bt(start, cur) {
+          if (cur.length === k) { out.push([...cur]); return; }
+          for (let i = start; i <= arr.length - (k - cur.length); i++) {
+            cur.push(arr[i]); bt(i + 1, cur); cur.pop();
+          }
+        }
+        bt(0, []);
+        return out;
+      }
+
+      function pickAutoHot9() {
+        const freq = Array(50).fill(0);
+        try {
+          const raw = localStorage.getItem('sg_toto_draws_v2');
+          const arr = raw ? JSON.parse(raw) : (typeof DEC_2026_OFFICIAL_DRAWS !== 'undefined' ? DEC_2026_OFFICIAL_DRAWS : []);
+          arr.slice(0, 30).forEach(d => {
+            if (d && Array.isArray(d.nums)) d.nums.forEach(n => { if (n >= 1 && n <= 49) freq[n]++; });
+          });
+        } catch (e) {}
+        const ranked = [];
+        for (let n = 1; n <= 49; n++) ranked.push({ n, c: freq[n] });
+        ranked.sort((a, b) => b.c - a.c || a.n - b.n);
+        const top9 = ranked.slice(0, 9).map(x => x.n).sort((a, b) => a - b).map(x => String(x).padStart(2, '0'));
+        inp.value = top9.join(' ');
+        runWheel();
+      }
+
+      function runWheel() {
+        const raw = String(inp.value || '').match(/\d+/g) || [];
+        const pool = Array.from(new Set(raw.map(Number).filter(n => n >= 1 && n <= 49))).sort((a, b) => a - b).slice(0, 12);
+        if (pool.length < 7) {
+          listEl.innerHTML = `<div class="text-xs opacity-65 py-1">အနည်းဆုံး ဂဏန်း 7–12 လုံး ရိုက်ထည့်ပါ (သို့ Hot 9 နှိပ်ပါ)။</div>`;
+          if (statsEl) statsEl.textContent = '';
+          if (badgeEl) badgeEl.textContent = '';
+          lastTickets = [];
+          return;
+        }
+        const allTriples = combos(pool, 3).map(t => t.join(','));
+        const uncovered = new Set(allTriples);
+        const totalTriples = uncovered.size;
+        const candTickets = combos(pool, 6);
+        const chosen = [];
+        const maxTickets = Math.min(18, pool.length + 4);
+
+        while (uncovered.size > 0 && chosen.length < maxTickets) {
+          let bestT = null, bestCov = 0;
+          for (let i = 0; i < candTickets.length; i++) {
+            const t = candTickets[i];
+            let cov = 0;
+            for (let a = 0; a < 4; a++) {
+              for (let b = a + 1; b < 5; b++) {
+                for (let c = b + 1; c < 6; c++) {
+                  if (uncovered.has(`${t[a]},${t[b]},${t[c]}`)) cov++;
+                }
+              }
+            }
+            if (cov > bestCov) { bestCov = cov; bestT = t; }
+          }
+          if (!bestT || bestCov === 0) break;
+          chosen.push(bestT);
+          for (let a = 0; a < 4; a++) {
+            for (let b = a + 1; b < 5; b++) {
+              for (let c = b + 1; c < 6; c++) {
+                uncovered.delete(`${bestT[a]},${bestT[b]},${bestT[c]}`);
+              }
+            }
+          }
+        }
+
+        lastTickets = chosen.map(t => t.map(n => String(n).padStart(2, '0')).join(' '));
+        const fullSys = nCr(pool.length, 6);
+        const covPct = Math.round(((totalTriples - uncovered.size) / Math.max(1, totalTriples)) * 100);
+        const savePct = fullSys > 0 ? Math.max(0, Math.round((1 - chosen.length / fullSys) * 100)) : 0;
+
+        if (badgeEl) badgeEl.textContent = `Save ${savePct}%`;
+        if (statsEl) {
+          statsEl.textContent = `Pool ${pool.length} လုံး · Full System $${fullSys} → Wheel $${chosen.length} (3-Hit Coverage ${covPct}%)`;
+        }
+        listEl.innerHTML = lastTickets.map((str, idx) =>
+          `<div class="tw-ticket"><span class="opacity-65">#${idx + 1}</span><span class="tracking-wider">${str}</span><span class="text-[10px] opacity-65">$1</span></div>`
+        ).join('');
+      }
+
+      if (hotBtn) hotBtn.addEventListener('click', pickAutoHot9);
+      genBtn.addEventListener('click', runWheel);
+      if (copyBtn) copyBtn.addEventListener('click', () => {
+        if (!lastTickets.length) return;
+        const txt = lastTickets.map((t, i) => `#${i + 1}: ${t}`).join('\n');
+        const toast = (m) => { if (typeof showToast === 'function') showToast(m, 'success'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => toast('📋 Wheel Tickets Copy ကူးပြီး')).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); toast('📋 Wheel Tickets Copy ကူးပြီး'); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+      if (saveBtn) saveBtn.addEventListener('click', () => {
+        if (!lastTickets.length) return;
+        try {
+          const cur = JSON.parse(localStorage.getItem('sg_toto_watchlist_v1') || '[]') || [];
+          lastTickets.slice(0, 3).forEach(t => { if (!cur.includes(t)) cur.push(t); });
+          localStorage.setItem('sg_toto_watchlist_v1', JSON.stringify(cur));
+          if (typeof renderWatchlist === 'function') renderWatchlist();
+          if (typeof showToast === 'function') showToast('⭐ Top 3 Tickets Watchlist ထဲ သိမ်းပြီး', 'success');
+        } catch (e) {}
+      });
+      pickAutoHot9();
+    })();
+
+  </script>
+
+  <script>
+    (function initStandaloneToto() {
+      const THEME_KEY = 'sg_toto_theme_v1';
+      const refreshBtn = document.getElementById('totoRefreshBtn');
+      const backupBtn = document.getElementById('totoBackupBtn');
+      const themeBtn = document.getElementById('totoThemeBtn');
+      const badge = document.getElementById('totoLiveBadge');
+
+      function applyTheme(isLight) {
+        document.body.classList.toggle('theme-light', isLight);
+        document.body.classList.toggle('theme-blue', !isLight);
+        if (themeBtn) themeBtn.textContent = isLight ? '🌙' : '☀️';
+        try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch (e) {}
+      }
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === 'dark') applyTheme(false);
+        else if (saved === 'light') applyTheme(true);
+      } catch (e) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const isLightNow = document.body.classList.contains('theme-light');
+          applyTheme(!isLightNow);
+        });
+      }
+
+      async function syncRemoteToto(manual = false) {
+        if (location.protocol === 'file:') return false;
+        if (refreshBtn) refreshBtn.classList.add('toto-spin');
+        try {
+          const res = await fetch('./toto_results.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            window.postMessage({ type: 'SGTOTO_SYNC_DRAWS', draws: data }, '*');
+            if (badge && data[0] && data[0].date) {
+              badge.textContent = 'Live ' + String(data[0].date).slice(5, 10);
+              badge.style.background = '#d1fae5';
+              badge.style.color = '#065f46';
+              badge.style.borderColor = '#a7f3d0';
+            }
+            if (manual && typeof showToast === 'function') showToast('TOTO ရလဒ် အသစ်ရယူပြီး', 'success');
+            return true;
+          }
+        } catch (e) {
+          if (manual && typeof showToast === 'function') showToast('Sync မအောင်မြင်ပါ', 'error');
+        } finally {
+          setTimeout(() => { if (refreshBtn) refreshBtn.classList.remove('toto-spin'); }, 350);
+        }
+        return false;
+      }
+
+      if (refreshBtn) refreshBtn.addEventListener('click', () => syncRemoteToto(true));
+      window.addEventListener('load', () => setTimeout(() => syncRemoteToto(false), 300));
+
+      if (backupBtn) {
+        backupBtn.addEventListener('click', () => {
+          try {
+            const store = {};
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (k) store[k] = localStorage.getItem(k);
+            }
+            const blob = new Blob([JSON.stringify({ app: 'sg-toto-hub', exportedAt: new Date().toISOString(), storage: store }, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'sg-toto-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            if (typeof showToast === 'function') showToast('Backup JSON သိမ်းပြီးပါပြီ', 'success');
+          } catch (e) {}
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
