@@ -27,8 +27,9 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 SG_4D_URLS = [
-    "https://www.singaporepools.com.sg/DataFileArchive/Lottery/Output/fourd_result_top_draws_en.html",
+    "https://www.singaporepools.com.sg/en/product/pages/4d_results.aspx",
     "https://www.singaporepools.com.sg/en/product/sr/Pages/4d_results.aspx",
+    "https://www.singaporepools.com.sg/DataFileArchive/Lottery/Output/fourd_result_top_draws_en.html",
 ]
 SG_TOTO_URL = "https://www.singaporepools.com.sg/en/product/sr/Pages/toto_results.aspx"
 
@@ -367,16 +368,24 @@ def main() -> int:
     any_change = False
     parsed_4d = None
     last_4d_err = None
+    best_score = ("", 0)
+    best_url = ""
     for u4 in SG_4D_URLS:
         try:
             html_4d = fetch_html(u4)
             cand = parse_4d_top3(html_4d)
             if cand:
-                parsed_4d = cand
-                print(f"[4D] Parsed latest draw from: {u4}")
-                break
+                full_bonus = (1 if cand.get("st") else 0) + (1 if cand.get("con") else 0)
+                score = (str(cand.get("date", "")), full_bonus)
+                print(f"[4D] Candidate from {u4}: date={cand.get('date')} full_bonus={full_bonus}")
+                if score > best_score:
+                    best_score = score
+                    parsed_4d = cand
+                    best_url = u4
         except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as e:
             last_4d_err = e
+    if parsed_4d:
+        print(f"[4D] Selected newest draw ({best_score[0]}) from: {best_url}")
     if parsed_4d:
         try:
             any_change |= merge_4d_record(args.file_4d, parsed_4d, args.dry_run)
