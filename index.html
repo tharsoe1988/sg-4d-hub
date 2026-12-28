@@ -1787,6 +1787,42 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
       }
     }
 
+
+    /* === SG 4D Hub Single Source of Truth (SSOT) Broadcast Bridge === */
+    window.__sg4dLastSyncTime = "";
+    window.__sg4dBroadcastLiveData = function(targetFrame = null) {
+      const frames = targetFrame
+        ? [targetFrame]
+        : ["frame4d", "framePair", "frameCalc", "frameCard"].map(id => document.getElementById(id)).filter(Boolean);
+      const full = Array.isArray(window.__sg4dFullDraws) ? window.__sg4dFullDraws : [];
+      const top3 = Array.isArray(window.__sg4dTop3Draws) ? window.__sg4dTop3Draws : [];
+      for (const fr of frames) {
+        if (!fr || !fr.contentWindow) continue;
+        try {
+          if (full.length) fr.contentWindow.postMessage({ type: "SG4D_SYNC_FULL_DRAWS", draws: full }, "*");
+          if (top3.length) fr.contentWindow.postMessage({ type: "SG4D_SYNC_TOP3_DRAWS", draws: top3 }, "*");
+        } catch (e) {}
+      }
+    };
+    window.__sg4dSyncDiag = function() {
+      return {
+        fullDraws: Array.isArray(window.__sg4dFullDraws) ? window.__sg4dFullDraws.length : 0,
+        top3Draws: Array.isArray(window.__sg4dTop3Draws) ? window.__sg4dTop3Draws.length : 0,
+        lastSync: window.__sg4dLastSyncTime || "not-yet"
+      };
+    };
+    (function bindSsotIframeReplay() {
+      ["frame4d", "framePair", "frameCalc", "frameCard"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.dataset.ssotBound) {
+          el.dataset.ssotBound = "1";
+          el.addEventListener("load", () => {
+            try { window.__sg4dBroadcastLiveData(el); } catch (e) {}
+          });
+        }
+      });
+    })();
+
     async function loadRemoteFullResults() {
       const urls = [];
       if (location.protocol !== "file:") urls.push(`./results_full.json?t=${Date.now()}`);
@@ -1809,14 +1845,9 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
         if (typeof window.__sg4dRenderHome === "function") {
           window.__sg4dRenderHome();
         }
-        const fr = document.getElementById("frameCalc");
-        if (fr && fr.contentWindow) {
-          try { fr.contentWindow.postMessage({ type: "SG4D_SYNC_FULL_DRAWS", draws: data }, "*"); } catch (e) {}
-        }
-        const fc = document.getElementById("frameCard");
-        if (fc && fc.contentWindow) {
-          try { fc.contentWindow.postMessage({ type: "SG4D_SYNC_FULL_DRAWS", draws: data }, "*"); } catch (e) {}
-        }
+        const _now = new Date();
+        window.__sg4dLastSyncTime = _now.toTimeString().slice(0, 5);
+        if (typeof window.__sg4dBroadcastLiveData === "function") window.__sg4dBroadcastLiveData();
         return true;
       } catch (e) {
         return false;
@@ -1842,6 +1873,8 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
       }
       try {
         window.__sg4dTop3Draws = data;
+        window.__sg4dLastSyncTime = new Date().toTimeString().slice(0, 5);
+        if (typeof window.__sg4dBroadcastLiveData === "function") window.__sg4dBroadcastLiveData();
         if (typeof window.__sg4dRenderHome === "function") window.__sg4dRenderHome();
         let newestMs = -1, newestStr = "";
         for (const item of data) {
@@ -3953,7 +3986,8 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
           const parts = [];
           if (fullCnt > 0) parts.push(`${fullCnt} full`);
           if (topCnt > 0) parts.push(`Top-3`);
-          txt.textContent = `Live · ${parts.join(" + ")}`;
+          const _ts = window.__sg4dLastSyncTime ? ` · ${window.__sg4dLastSyncTime}` : "";
+          txt.textContent = `Live · ${parts.join(" + ")}${_ts}`;
         } else {
           dot.className = "w-1.5 h-1.5 rounded-full bg-amber-300";
           txt.textContent = "Built-in";
