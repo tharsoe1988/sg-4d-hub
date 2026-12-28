@@ -1026,6 +1026,79 @@
     }
 
     .hub-sync-pill { pointer-events: auto !important; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+    /* Dedicated Home Tab (4D Results) */
+    #paneHome {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #f1f5f9;
+      padding: 10px 10px 18px;
+    }
+    html.dark #paneHome {
+      background: #0b162c;
+    }
+    #paneHome .hh-card {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    html.dark #paneHome .hh-card {
+      background: #10203d;
+      border-color: rgba(148, 163, 184, 0.16);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+    #paneHome .hh-muted { color: #64748b; }
+    html.dark #paneHome .hh-muted { color: #94a3b8; }
+    #paneHome .hh-title { color: #0f172a; }
+    html.dark #paneHome .hh-title { color: #f1f5f9; }
+    #paneHome .hh-subbox {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    html.dark #paneHome .hh-subbox {
+      background: #0b1830;
+      border-color: rgba(148, 163, 184, 0.18);
+    }
+    #paneHome .hh-chip {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+    #paneHome .hh-chip:active { transform: scale(0.95); }
+    html.dark #paneHome .hh-chip {
+      background: #13284b;
+      border-color: rgba(148, 163, 184, 0.22);
+      color: #f8fafc;
+    }
+    #paneHome .hh-sel {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+    html.dark #paneHome .hh-sel {
+      background: #0b1830;
+      border-color: rgba(148, 163, 184, 0.25);
+      color: #f8fafc;
+    }
+    #paneHome .hh-navbtn {
+      background: #f1f5f9;
+      color: #334155;
+    }
+    html.dark #paneHome .hh-navbtn {
+      background: #162b50;
+      color: #e2e8f0;
+    }
+    #paneHome .hh-recent-row { transition: background-color 0.16s ease; }
+    #paneHome .hh-recent-row:hover { background: rgba(59, 130, 246, 0.06); }
+    #paneHome .hh-recent-row.is-cur { background: rgba(59, 130, 246, 0.12); }
+    html.dark #paneHome .hh-recent-row.is-cur { background: rgba(59, 130, 246, 0.22); }
+    #hhDrawSelect option { color: #0f172a; background: #ffffff; }
+    #hhSearchDrawer.hidden { display: none !important; }
+    #paneHome .hh-code {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
 </style>
   <script>
     try {
@@ -1057,9 +1130,6 @@
       <button id="hubWlDrawerBtn" type="button" class="hub-action-btn hub-action-icon" title="Watchlist & Smart Lucky" aria-label="Watchlist and Smart Lucky">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
       </button>
-      <button id="hubQuickSearchBtn" type="button" class="hub-action-btn hub-action-icon" title="ဂဏန်း ၄ လုံး အမြန်ရှာရန်" aria-label="Quick 4D Search">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      </button>
       <button id="hubRefreshBtn" type="button" class="hub-action-btn hub-action-icon" title="Result အသစ် ပြန်ဆွဲရန်" aria-label="Refresh results">
         <svg id="hubRefreshIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
       </button>
@@ -1086,6 +1156,81 @@
   </div>
 
   <main id="hubContainer" class="hub-main flex-1 min-h-0 grid grid-cols-1 grid-rows-1 gap-0 bg-[#f1f5f9] p-0">
+    <section id="paneHome" class="relative min-h-0 border-0 rounded-none hidden">
+      <div class="max-w-[540px] mx-auto space-y-3">
+        <!-- Unified 23-Prize Card (Search + Draw Navigator inside Blue Header) -->
+        <div id="hhResultCard" class="hh-card rounded-3xl overflow-hidden">
+          <div class="bg-gradient-to-r from-[#0b1f44] via-[#133263] to-[#1a4480] p-3 space-y-2 text-white">
+            <!-- Row 1: Single Clean Row (Draw Navigator + Latest + Search Toggle Icon) -->
+            <div class="flex items-center gap-1.5">
+              <button id="hhPrevBtn" type="button" aria-label="Previous draw" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-black text-base flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition">‹</button>
+              <select id="hhDrawSelect" aria-label="Select 4D draw" class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-white/15 border border-white/20 text-white font-bold text-xs sm:text-sm cursor-pointer focus:outline-none"></select>
+              <button id="hhNextBtn" type="button" aria-label="Next draw" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-black text-base flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition">›</button>
+              <span id="hhLatestBadge" class="hidden shrink-0 px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[9px] font-black uppercase tracking-wide">Latest</span>
+              <button id="hhSearchToggleBtn" type="button" aria-label="Toggle 4D Search" class="w-8 h-8 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0b1f44] flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </button>
+            </div>
+            <!-- Row 2: Collapsible Search Box (opens only when 🔍 is tapped) -->
+            <div id="hhSearchDrawer" class="hidden flex items-center gap-1.5 pt-1">
+              <div class="relative flex-1 min-w-0">
+                <input id="hhSearchInput" type="text" inputmode="text" placeholder="4D" aria-label="Search 4D" class="w-full h-9 pl-3 pr-8 rounded-xl bg-white/95 text-slate-900 placeholder-slate-400 font-bold text-sm hh-code focus:outline-none focus:ring-2 focus:ring-amber-300" />
+                <button id="hhSearchClearBtn" type="button" aria-label="Clear or close search" class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-black flex items-center justify-center cursor-pointer">✕</button>
+              </div>
+
+            </div>
+            <div id="hhDrawTitle" class="hidden"></div>
+            <div id="hhDrawMeta" class="hidden"></div>
+          </div>
+          <!-- Inline Search Results (opens directly beneath blue header) -->
+          <div id="hhSearchResults" class="hidden p-3 space-y-2 border-b border-slate-200/70"></div>
+
+          <div class="p-3.5 space-y-3">
+            <!-- Top 3 -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="hh1stBtn" class="rounded-2xl border border-amber-300 bg-amber-50 hover:bg-amber-100/80 px-2 py-2.5 text-center cursor-pointer active:scale-95 transition">
+                <div class="text-[10px] font-extrabold text-amber-700 uppercase">1st</div>
+                <div id="hh1stVal" class="hh-code text-xl sm:text-2xl font-black text-slate-900 mt-0.5">----</div>
+              </button>
+              <button type="button" id="hh2ndBtn" class="rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100/80 px-2 py-2.5 text-center cursor-pointer active:scale-95 transition">
+                <div class="text-[10px] font-extrabold text-rose-700 uppercase">2nd</div>
+                <div id="hh2ndVal" class="hh-code text-xl sm:text-2xl font-black text-slate-900 mt-0.5">----</div>
+              </button>
+              <button type="button" id="hh3rdBtn" class="rounded-2xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100/80 px-2 py-2.5 text-center cursor-pointer active:scale-95 transition">
+                <div class="text-[10px] font-extrabold text-emerald-700 uppercase">3rd</div>
+                <div id="hh3rdVal" class="hh-code text-xl sm:text-2xl font-black text-slate-900 mt-0.5">----</div>
+              </button>
+            </div>
+
+            <!-- Starter & Consolation -->
+            <div id="hhStConWrap" class="grid grid-cols-2 gap-2.5">
+              <div class="hh-subbox rounded-2xl p-2">
+                <div class="hh-title text-center text-[11px] font-extrabold pb-1.5 mb-1.5 border-b border-slate-200/70">Starter (10)</div>
+                <div id="hhStarterGrid" class="grid grid-cols-2 gap-1.5"></div>
+              </div>
+              <div class="hh-subbox rounded-2xl p-2">
+                <div class="hh-title text-center text-[11px] font-extrabold pb-1.5 mb-1.5 border-b border-slate-200/70">Consolation (10)</div>
+                <div id="hhConsolationGrid" class="grid grid-cols-2 gap-1.5"></div>
+              </div>
+            </div>
+
+            <!-- Quick Action -->
+            <div class="pt-0.5">
+              <button id="hhCopyAllBtn" type="button" class="hh-navbtn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold cursor-pointer active:scale-[0.98] transition">📋 23 ဆုလုံး Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Draws List -->
+        <div class="hh-card rounded-3xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="hh-title text-xs font-extrabold leading-relaxed py-0.5">မကြာသေးမီက ထွက်ဂဏန်းများ</h3>
+            <span id="hhCountBadge" class="hh-muted text-[10.5px] font-bold hh-code">0 draws</span>
+          </div>
+          <div id="hhRecentList" class="divide-y divide-slate-200/60"></div>
+        </div>
+      </div>
+    </section>
     <section id="pane4d" class="relative min-h-0 overflow-hidden border-0 rounded-none">
       <iframe id="frame4d" title="Singapore 4D Smart-Query Engine"></iframe>
     </section>
@@ -1102,7 +1247,11 @@
   <footer class="hub-bottom-nav" aria-label="Bottom Navigation">
     <nav id="liquidNav" class="liquid-track gap-0.5" aria-label="App Switcher">
       <div id="liquidIndicator" class="liquid-indicator" aria-hidden="true"></div>
-      <button id="mode4dBtn" type="button" class="relative mode-btn-active flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1 text-[10px] sm:text-xs leading-snug whitespace-nowrap cursor-pointer"><span id="nav4dBadge" class="nav-wl-badge"></span>
+      <button id="modeHomeBtn" type="button" class="relative mode-btn-active flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1 text-[10px] sm:text-xs leading-snug whitespace-nowrap cursor-pointer">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </button>
+      <button id="mode4dBtn" type="button" class="relative mode-btn-idle flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1 text-[10px] sm:text-xs leading-snug whitespace-nowrap cursor-pointer"><span id="nav4dBadge" class="nav-wl-badge"></span>
         <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         <span>4D</span>
       </button>
@@ -1329,11 +1478,13 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
 
     const MODE_KEY = "sg_4d_toto_hub_mode_v1";
     const container = document.getElementById("hubContainer");
+    const paneHome = document.getElementById("paneHome");
     const pane4d = document.getElementById("pane4d");
     const panePair = document.getElementById("panePair");
     const paneCalc = document.getElementById("paneCalc");
     const paneCard = document.getElementById("paneCard");
     const btns = {
+      onlyHome: document.getElementById("modeHomeBtn"),
       only4d: document.getElementById("mode4dBtn"),
       onlyPair: document.getElementById("modePairBtn"),
       onlyCalc: document.getElementById("modeCalcBtn"),
@@ -1343,7 +1494,7 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
     const liquidNav = document.getElementById("liquidNav");
     const liquidIndicator = document.getElementById("liquidIndicator");
     let liquidTimer = null;
-    let activeMode = "only4d";
+    let activeMode = "onlyHome";
 
     function positionLiquidIndicator(targetBtn, instant = false) {
       if (!liquidNav || !liquidIndicator || !targetBtn) return;
@@ -1370,7 +1521,7 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
     }
 
     function setMode(mode, instant = false) {
-      if (mode !== "onlyPair" && mode !== "onlyCalc" && mode !== "onlyCard") mode = "only4d";
+      if (mode !== "only4d" && mode !== "onlyPair" && mode !== "onlyCalc" && mode !== "onlyCard") mode = "onlyHome";
       activeMode = mode;
       if (mode === "onlyCard" && typeof pendingCardCode !== "undefined" && pendingCardCode) {
         const autoCode = pendingCardCode;
@@ -1387,7 +1538,7 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
           }
         }, 80);
       }
-      const paneMap = { only4d: pane4d, onlyPair: panePair, onlyCalc: paneCalc, onlyCard: paneCard };
+      const paneMap = { onlyHome: paneHome, only4d: pane4d, onlyPair: panePair, onlyCalc: paneCalc, onlyCard: paneCard };
       for (const [k, pane] of Object.entries(paneMap)) {
         pane.classList.add("hub-pane");
         if (k === mode) {
@@ -1422,7 +1573,7 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
       try { localStorage.setItem(MODE_KEY, mode); } catch (e) {}
     }
 
-    const MODE_ORDER = ["only4d", "onlyPair", "onlyCalc", "onlyCard"];
+    const MODE_ORDER = ["onlyHome", "only4d", "onlyPair", "onlyCalc", "onlyCard"];
     function shiftMode(dir) {
       const idx = MODE_ORDER.indexOf(activeMode);
       if (idx === -1) return;
@@ -1523,6 +1674,7 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
 
     window.addEventListener("resize", () => positionLiquidIndicator(btns[activeMode], true));
 
+    btns.onlyHome.addEventListener("click", () => { setMode("onlyHome"); if (typeof window.__sg4dRenderHome === "function") window.__sg4dRenderHome(); });
     btns.only4d.addEventListener("click", () => setMode("only4d"));
     btns.onlyPair.addEventListener("click", () => setMode("onlyPair"));
     btns.onlyCalc.addEventListener("click", () => setMode("onlyCalc"));
@@ -1535,8 +1687,8 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
       if (localStorage.getItem(GLOBAL_THEME_KEY) === "blue") hubGlobalIsLight = false;
     } catch (e) {}
 
-    let savedMode = "only4d";
-    try { savedMode = localStorage.getItem(MODE_KEY) || "only4d"; } catch (e) {}
+    let savedMode = "onlyHome";
+    try { savedMode = localStorage.getItem(MODE_KEY) || "onlyHome"; } catch (e) {}
     setMode(savedMode, true);
     requestAnimationFrame(() => positionLiquidIndicator(btns[activeMode], true));
 
@@ -1569,7 +1721,8 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
       sb.setAttribute("role", "button");
       sb.setAttribute("tabindex", "0");
       const openSnap = () => {
-        if (typeof window.__openLive4dBoard === "function") window.__openLive4dBoard();
+        if (typeof setMode === "function") setMode("onlyHome");
+        if (typeof window.__sg4dRenderHome === "function") window.__sg4dRenderHome();
       };
       sb.addEventListener("click", openSnap);
       sb.addEventListener("keydown", (e) => {
@@ -1594,15 +1747,26 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
     }
 
     async function loadRemoteFullResults() {
-      if (location.protocol === "file:") return false;
+      const urls = [];
+      if (location.protocol !== "file:") urls.push(`./results_full.json?t=${Date.now()}`);
+      urls.push(`https://raw.githubusercontent.com/tharsoe1988/sg-4d-hub/main/results_full.json?t=${Date.now()}`);
+      let data = null;
+      for (const u of urls) {
+        try {
+          const res = await fetch(u, { cache: "no-store" });
+          if (!res.ok) continue;
+          const j = await res.json();
+          if (Array.isArray(j) && j.length > 0) { data = j; break; }
+        } catch (e) {}
+      }
+      if (!data) return false;
       try {
-        const res = await fetch(`./results_full.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return false;
-        const data = await res.json();
-        if (!Array.isArray(data) || data.length === 0) return false;
         window.__sg4dFullDraws = data;
         if (typeof window.__sg4dApplyFullToLiveBoard === "function" && data[0]) {
           window.__sg4dApplyFullToLiveBoard(data[0]);
+        }
+        if (typeof window.__sg4dRenderHome === "function") {
+          window.__sg4dRenderHome();
         }
         const fr = document.getElementById("frameCalc");
         if (fr && fr.contentWindow) {
@@ -1619,12 +1783,25 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
     }
 
     async function loadRemoteResults(manual = false) {
-      if (location.protocol === "file:") return false;
+      const urls = [];
+      if (location.protocol !== "file:") urls.push(`./results.json?t=${Date.now()}`);
+      urls.push(`https://raw.githubusercontent.com/tharsoe1988/sg-4d-hub/main/results.json?t=${Date.now()}`);
+      let data = null;
+      for (const u of urls) {
+        try {
+          const res = await fetch(u, { cache: "no-store" });
+          if (!res.ok) continue;
+          const j = await res.json();
+          if (Array.isArray(j) && j.length > 0) { data = j; break; }
+        } catch (e) {}
+      }
+      if (!data) {
+        if (manual && typeof showHubShellToast === "function") showHubShellToast("Online sync မရသေးပါ");
+        return false;
+      }
       try {
-        const res = await fetch(`./results.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return false;
-        const data = await res.json();
-        if (!Array.isArray(data) || data.length === 0) return false;
+        window.__sg4dTop3Draws = data;
+        if (typeof window.__sg4dRenderHome === "function") window.__sg4dRenderHome();
         let newestMs = -1, newestStr = "";
         for (const item of data) {
           const ds = item && item.date ? String(item.date) : "";
@@ -3251,14 +3428,432 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
       };
 
       window.__openLive4dBoard = function () {
+        if (modal) modal.classList.remove("open");
+        if (typeof setMode === "function") setMode("onlyHome");
+        if (typeof window.__sg4dRenderHome === "function") window.__sg4dRenderHome();
+        return;
         renderBoard(loadBoard());
-        modal.classList.add("open");
         pollRemoteResults(false);
         if (pollTimer) clearInterval(pollTimer);
         pollTimer = setInterval(() => {
           if (modal.classList.contains("open")) pollRemoteResults(false);
         }, 30000);
       };
+    })();
+
+    /* === SG 4D Hub Home Tab (23-Prize Results) === */
+    (function initHubHomeTab() {
+      let drawIdx = 0;
+
+      function norm4(v) {
+        const s = String(v == null ? "" : v).trim();
+        return /^\d{1,4}$/.test(s) ? s.padStart(4, "0") : "";
+      }
+
+      function extractIso(s) {
+        const m = String(s || "").match(/(\d{4}-\d{2}-\d{2})/);
+        return m ? m[1] : "";
+      }
+
+      function normalizeDraws() {
+        const byIso = new Map();
+        const addDraw = (obj) => {
+          const iso = extractIso(obj.date || obj.iso);
+          const key = iso || obj.date;
+          if (!key) return;
+          if (byIso.has(key)) {
+            const cur = byIso.get(key);
+            if (!cur.st.length && obj.st.length) cur.st = obj.st;
+            if (!cur.con.length && obj.con.length) cur.con = obj.con;
+            if (!cur.n1 && obj.n1) cur.n1 = obj.n1;
+            if (!cur.n2 && obj.n2) cur.n2 = obj.n2;
+            if (!cur.n3 && obj.n3) cur.n3 = obj.n3;
+            if (!cur.drawNo && obj.drawNo) cur.drawNo = obj.drawNo;
+            return;
+          }
+          byIso.set(key, { ...obj, iso });
+        };
+
+        // 1) Priority: full 23-prize draws from results_full.json
+        const raw = window.__sg4dFullDraws;
+        if (Array.isArray(raw) && raw.length) {
+          for (const r of raw) {
+            if (!r || typeof r !== "object") continue;
+            const n1 = norm4(r.n1 ?? r.first ?? r["1st"]);
+            const n2 = norm4(r.n2 ?? r.second ?? r["2nd"]);
+            const n3 = norm4(r.n3 ?? r.third ?? r["3rd"]);
+            if (!n1 && !n2 && !n3) continue;
+            const st = (Array.isArray(r.st) ? r.st : (Array.isArray(r.starter) ? r.starter : [])).map(norm4).filter(Boolean).slice(0, 10);
+            const con = (Array.isArray(r.con) ? r.con : (Array.isArray(r.consolation) ? r.consolation : [])).map(norm4).filter(Boolean).slice(0, 10);
+            addDraw({
+              date: String(r.date || r.iso || "").trim(),
+              iso: String(r.iso || "").trim(),
+              drawNo: String(r.drawNo || r.draw || "").trim(),
+              n1, n2, n3, st, con
+            });
+          }
+        }
+
+        // 2) Merge older Top-3 draws from results.json (live fetched)
+        const top3Raw = window.__sg4dTop3Draws;
+        if (Array.isArray(top3Raw) && top3Raw.length) {
+          const grouped = new Map();
+          for (const row of top3Raw) {
+            if (!row || typeof row !== "object") continue;
+            const dt = String(row.date || row.iso || "").trim();
+            if (!dt) continue;
+            const key = extractIso(dt) || dt;
+            if (!grouped.has(key)) grouped.set(key, { date: dt, iso: extractIso(dt), drawNo: "", n1: "", n2: "", n3: "", st: [], con: [] });
+            const obj = grouped.get(key);
+            if (row.first || row.n1) obj.n1 = norm4(row.first ?? row.n1);
+            if (row.second || row.n2) obj.n2 = norm4(row.second ?? row.n2);
+            if (row.third || row.n3) obj.n3 = norm4(row.third ?? row.n3);
+            const t = String(row.tier || "").toLowerCase();
+            const c = norm4(row.code);
+            if (t === "1st" && c) obj.n1 = c;
+            else if (t === "2nd" && c) obj.n2 = c;
+            else if (t === "3rd" && c) obj.n3 = c;
+          }
+          for (const obj of grouped.values()) {
+            if (obj.n1 || obj.n2 || obj.n3) addDraw(obj);
+          }
+        }
+
+        if (byIso.size > 0) {
+          return Array.from(byIso.values()).sort((a, b) => String(b.iso || b.date).localeCompare(String(a.iso || a.date)));
+        }
+
+        // Offline fallback from localStorage sg_4d_prizes_v2 (grouped by draw date)
+        try {
+          const cached = JSON.parse(localStorage.getItem("sg_4d_prizes_v2") || "[]");
+          if (Array.isArray(cached) && cached.length) {
+            const byDate = new Map();
+            for (const row of cached) {
+              const dt = String((row && row.date) || "").trim();
+              if (!dt) continue;
+              if (!byDate.has(dt)) byDate.set(dt, { date: dt, drawNo: "", n1: "", n2: "", n3: "", st: [], con: [] });
+              const obj = byDate.get(dt);
+              const t = String(row.tier || "").toLowerCase();
+              const c = norm4(row.code);
+              if (t === "1st") obj.n1 = c;
+              else if (t === "2nd") obj.n2 = c;
+              else if (t === "3rd") obj.n3 = c;
+            }
+            const cachedDraws = Array.from(byDate.values()).filter(x => x.n1 || x.n2 || x.n3);
+            const newest = cachedDraws[0] && String(cachedDraws[0].date || "").match(/(\d{4}-\d{2}-\d{2})/);
+            if (newest && newest[1] >= "2026-12-26") return cachedDraws;
+            // Prepend verified 23-prize Sat 26 Dec (#5579) ahead of older Top-3 cache
+            const builtinFull = {
+              date: "Sat, 26 Dec 2026",
+              drawNo: "5579",
+              n1: "2207", n2: "2410", n3: "2928",
+              st: ["0575","3002","3982","4261","5184","5405","7120","7811","8592","9834"],
+              con: ["0269","0698","1395","2451","2508","3404","4761","5489","5607","8301"]
+            };
+            return [builtinFull, ...cachedDraws];
+          }
+        } catch (e) {}
+
+        return [{
+          date: "Sat, 26 Dec 2026",
+          drawNo: "5579",
+          n1: "2207", n2: "2410", n3: "2928",
+          st: ["0575","3002","3982","4261","5184","5405","7120","7811","8592","9834"],
+          con: ["0269","0698","1395","2451","2508","3404","4761","5489","5607","8301"]
+        }];
+      }
+
+      function copyTxt(txt, msg) {
+        if (!txt) return;
+        const done = () => {
+          if (typeof showHubShellToast === "function") showHubShellToast(msg || `${txt} Copy ကူးပြီးပါပြီ`);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(done).catch(done);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+          done();
+        }
+      }
+
+      function renderHome() {
+        const draws = normalizeDraws();
+        if (!draws.length) return;
+        if (drawIdx < 0) drawIdx = 0;
+        if (drawIdx >= draws.length) drawIdx = draws.length - 1;
+        const d = draws[drawIdx];
+
+        const sel = document.getElementById("hhDrawSelect");
+        if (sel) {
+          sel.innerHTML = draws.map((item, i) => {
+            const dn = item.drawNo ? ` (#${item.drawNo.replace(/^#/, "")})` : "";
+            return `<option value="${i}"${i === drawIdx ? " selected" : ""}>${item.date}${dn}</option>`;
+          }).join("");
+        }
+
+        const prevBtn = document.getElementById("hhPrevBtn");
+        const nextBtn = document.getElementById("hhNextBtn");
+        if (prevBtn) { prevBtn.disabled = drawIdx >= draws.length - 1; prevBtn.classList.toggle("opacity-40", drawIdx >= draws.length - 1); }
+        if (nextBtn) { nextBtn.disabled = drawIdx <= 0; nextBtn.classList.toggle("opacity-40", drawIdx <= 0); }
+
+        const titleEl = document.getElementById("hhDrawTitle");
+        const metaEl = document.getElementById("hhDrawMeta");
+        const badgeEl = document.getElementById("hhLatestBadge");
+        const fullOk = d.st.length === 10 && d.con.length === 10;
+        if (titleEl) titleEl.textContent = d.date || "SG 4D Result";
+        if (metaEl) metaEl.textContent = `${d.drawNo ? "Draw #" + d.drawNo.replace(/^#/, "") + " · " : ""}${fullOk ? "23 ဆု အပြည့်" : "Top-3"}`;
+        if (badgeEl) badgeEl.classList.toggle("hidden", drawIdx !== 0);
+
+        const v1 = document.getElementById("hh1stVal");
+        const v2 = document.getElementById("hh2ndVal");
+        const v3 = document.getElementById("hh3rdVal");
+        if (v1) v1.textContent = d.n1 || "----";
+        if (v2) v2.textContent = d.n2 || "----";
+        if (v3) v3.textContent = d.n3 || "----";
+
+        const stConWrap = document.getElementById("hhStConWrap");
+        const stG = document.getElementById("hhStarterGrid");
+        const conG = document.getElementById("hhConsolationGrid");
+        const copyAllBtn = document.getElementById("hhCopyAllBtn");
+        const hasAnyExtra = d.st.length > 0 || d.con.length > 0;
+        if (stConWrap) stConWrap.classList.toggle("hidden", !hasAnyExtra);
+        if (copyAllBtn) copyAllBtn.textContent = fullOk ? "📋 23 ဆုလုံး Copy" : "📋 Top-3 Copy";
+        if (stG && d.st.length) stG.innerHTML = d.st.map(n => `<button type="button" data-hh-copy="${n}" class="hh-chip hh-code py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-center cursor-pointer">${n}</button>`).join("");
+        if (conG && d.con.length) conG.innerHTML = d.con.map(n => `<button type="button" data-hh-copy="${n}" class="hh-chip hh-code py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-center cursor-pointer">${n}</button>`).join("");
+
+        const cnt = document.getElementById("hhCountBadge");
+        if (cnt) cnt.textContent = `${draws.length} ${draws.length === 1 ? "draw" : "draws"}`;
+
+        const rec = document.getElementById("hhRecentList");
+        if (rec) {
+          rec.innerHTML = draws.slice(0, 8).map((item, i) => `
+            <button type="button" data-hh-idx="${i}" class="hh-recent-row ${i === drawIdx ? "is-cur" : ""} w-full py-2.5 px-2 flex items-center justify-between gap-2 text-left rounded-xl cursor-pointer">
+              <div class="hh-title text-xs font-bold truncate">${item.date}${item.drawNo ? ` <span class="hh-muted">#${item.drawNo.replace(/^#/, "")}</span>` : ""}</div>
+              <div class="flex items-center gap-1.5 shrink-0 hh-code text-xs font-black">
+                <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900">${item.n1 || "----"}</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-900">${item.n2 || "----"}</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900">${item.n3 || "----"}</span>
+              </div>
+            </button>`).join("");
+        }
+      }
+
+      window.__sg4dRenderHome = renderHome;
+
+      // Enable horizontal swipe on #paneHome to switch tabs (matching iframe tabs)
+      const paneHomeEl = document.getElementById("paneHome");
+      if (paneHomeEl && typeof shiftMode === "function") {
+        let hsx = 0, hsy = 0, htrack = false;
+        paneHomeEl.addEventListener("touchstart", (e) => {
+          if (e.touches.length !== 1) { htrack = false; return; }
+          const t = e.target;
+          if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) {
+            htrack = false;
+            return;
+          }
+          hsx = e.touches[0].clientX;
+          hsy = e.touches[0].clientY;
+          htrack = true;
+        }, { passive: true });
+        paneHomeEl.addEventListener("touchend", (e) => {
+          if (!htrack || !e.changedTouches || e.changedTouches.length !== 1) return;
+          htrack = false;
+          const dx = e.changedTouches[0].clientX - hsx;
+          const dy = e.changedTouches[0].clientY - hsy;
+          if (Math.abs(dx) >= 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+            shiftMode(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+      }
+
+
+      const sel = document.getElementById("hhDrawSelect");
+      if (sel) sel.addEventListener("change", () => { drawIdx = parseInt(sel.value, 10) || 0; renderHome(); });
+      const prevBtn = document.getElementById("hhPrevBtn");
+      if (prevBtn) prevBtn.addEventListener("click", () => { drawIdx++; renderHome(); });
+      const nextBtn = document.getElementById("hhNextBtn");
+      if (nextBtn) nextBtn.addEventListener("click", () => { drawIdx--; renderHome(); });
+      [["hh1stBtn", "n1"], ["hh2ndBtn", "n2"], ["hh3rdBtn", "n3"]].forEach(([id, k]) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", () => {
+          const d = normalizeDraws()[drawIdx];
+          if (d && d[k]) copyTxt(d[k]);
+        });
+      });
+      const card = document.getElementById("hhResultCard");
+      if (card) card.addEventListener("click", e => {
+        const b = e.target.closest("[data-hh-copy]");
+        if (b && /^\d{4}$/.test(b.dataset.hhCopy)) copyTxt(b.dataset.hhCopy);
+      });
+      const rec = document.getElementById("hhRecentList");
+      if (rec) rec.addEventListener("click", e => {
+        const r = e.target.closest("[data-hh-idx]");
+        if (r) { drawIdx = parseInt(r.dataset.hhIdx, 10) || 0; renderHome(); }
+      });
+      const copyAll = document.getElementById("hhCopyAllBtn");
+      if (copyAll) copyAll.addEventListener("click", () => {
+        const d = normalizeDraws()[drawIdx];
+        if (!d) return;
+        const lines = [
+          `SG 4D ${d.date}${d.drawNo ? " (#" + d.drawNo.replace(/^#/, "") + ")" : ""}`,
+          `1st: ${d.n1} | 2nd: ${d.n2} | 3rd: ${d.n3}`,
+          d.st.length ? `Starter: ${d.st.join(", ")}` : "",
+          d.con.length ? `Consolation: ${d.con.join(", ")}` : ""
+        ].filter(Boolean);
+        copyTxt(lines.join("\n"), "23 ဆုလုံး Copy ကူးပြီးပါပြီ");
+      });
+      const open4d = document.getElementById("hhOpen4dBtn");
+      if (open4d) open4d.addEventListener("click", () => setMode("only4d"));
+
+
+      function sortedKey(code) {
+        return code.split("").sort().join("");
+      }
+
+      function tierBadgeHtml(tier) {
+        const t = String(tier || "");
+        if (t === "1st") return `<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-400 text-slate-950">1st</span>`;
+        if (t === "2nd") return `<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-rose-500 text-white">2nd</span>`;
+        if (t === "3rd") return `<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-600 text-white">3rd</span>`;
+        if (t === "Starter") return `<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-sky-600 text-white">250</span>`;
+        if (t === "Consolation") return `<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-indigo-600 text-white">60</span>`;
+        return "";
+      }
+
+      function runHomeSearch() {
+        const inp = document.getElementById("hhSearchInput");
+        const clr = document.getElementById("hhSearchClearBtn");
+        const box = document.getElementById("hhSearchResults");
+        if (!inp || !box) return;
+        const raw = inp.value.trim();
+        // keep clear/close button visible inside collapsible drawer
+        if (!raw) {
+          box.classList.add("hidden");
+          box.innerHTML = "";
+          return;
+        }
+        const codes = raw.split(/[\s,;]+/).map(norm4).filter(Boolean);
+        if (!codes.length) {
+          box.classList.remove("hidden");
+          box.innerHTML = `<div class="hh-muted text-xs text-center py-1.5">4D (0000–9999)</div>`;
+          return;
+        }
+        const uniq = [...new Set(codes)].slice(0, 8);
+        const draws = normalizeDraws();
+
+        // Build index of exact & permutation hits across all draws
+        const exactMap = new Map();
+        const permMap = new Map();
+        const pushHit = (map, key, hit) => {
+          if (!map.has(key)) map.set(key, []);
+          map.get(key).push(hit);
+        };
+        for (const d of draws) {
+          const items = [
+            [d.n1, "1st"], [d.n2, "2nd"], [d.n3, "3rd"],
+            ...d.st.map(n => [n, "Starter"]),
+            ...d.con.map(n => [n, "Consolation"])
+          ];
+          for (const [code, tier] of items) {
+            if (!code) continue;
+            const info = { code, tier, date: d.date, drawNo: d.drawNo };
+            pushHit(exactMap, code, info);
+            pushHit(permMap, sortedKey(code), info);
+          }
+        }
+
+        const html = uniq.map(q => {
+          const ex = exactMap.get(q) || [];
+          const pm = (permMap.get(sortedKey(q)) || []).filter(h => h.code !== q);
+          const hasAny = ex.length || pm.length;
+          const badge = ex.length
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">EXACT ${ex.length}</span>`
+            : pm.length
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800">iBet ${pm.length}</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">မထွက်သေး</span>`;
+
+          const exRows = ex.slice(0, 5).map(h => `
+            <div class="flex items-center justify-between gap-2 text-[11px] py-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${tierBadgeHtml(h.tier)}
+                <span class="hh-code font-black hh-title">${h.code}</span>
+              </div>
+              <span class="hh-muted truncate">${h.date}${h.drawNo ? " #" + h.drawNo.replace(/^#/, "") : ""}</span>
+            </div>`).join("");
+
+          const pmRows = pm.slice(0, 5).map(h => `
+            <div class="flex items-center justify-between gap-2 text-[11px] py-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${tierBadgeHtml(h.tier)}
+                <span class="hh-code font-extrabold hh-title">${h.code}</span>
+                <span class="text-[9.5px] font-bold text-amber-600">iBet</span>
+              </div>
+              <span class="hh-muted truncate">${h.date}${h.drawNo ? " #" + h.drawNo.replace(/^#/, "") : ""}</span>
+            </div>`).join("");
+
+          return `<div class="hh-subbox rounded-xl p-2 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" data-hh-copy="${q}" class="hh-code text-sm font-black hh-title cursor-pointer">${q}</button>
+              ${badge}
+            </div>
+            ${hasAny ? `<div class="divide-y divide-slate-200/50">${exRows}${pmRows}</div>` : ""}
+          </div>`;
+        }).join("");
+
+        box.classList.remove("hidden");
+        box.innerHTML = html;
+      }
+
+      const hhInp = document.getElementById("hhSearchInput");
+      const hhClr = document.getElementById("hhSearchClearBtn");
+      const hhGo = document.getElementById("hhSearchGoBtn");
+      const hhBox = document.getElementById("hhSearchResults");
+      if (hhInp) {
+        hhInp.addEventListener("input", runHomeSearch);
+        hhInp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runHomeSearch(); } });
+      }
+      const hhToggle = document.getElementById("hhSearchToggleBtn");
+      const hhDrawer = document.getElementById("hhSearchDrawer");
+      if (hhToggle && hhDrawer) {
+        hhToggle.addEventListener("click", () => {
+          const willOpen = hhDrawer.classList.contains("hidden");
+          hhDrawer.classList.toggle("hidden", !willOpen);
+          if (willOpen && hhInp) {
+            setTimeout(() => hhInp.focus(), 60);
+          } else if (!willOpen && hhBox) {
+            if (hhInp) hhInp.value = "";
+            hhBox.classList.add("hidden");
+            hhBox.innerHTML = "";
+          }
+        });
+      }
+      if (hhGo) hhGo.addEventListener("click", runHomeSearch);
+      if (hhClr) hhClr.addEventListener("click", () => {
+        if (hhInp && hhInp.value.trim()) {
+          hhInp.value = "";
+          hhInp.focus();
+          runHomeSearch();
+        } else if (hhDrawer) {
+          hhDrawer.classList.add("hidden");
+          if (hhBox) { hhBox.classList.add("hidden"); hhBox.innerHTML = ""; }
+        }
+      });
+      if (hhBox) hhBox.addEventListener("click", e => {
+        const b = e.target.closest("[data-hh-copy]");
+        if (b && /^\d{4}$/.test(b.dataset.hhCopy)) copyTxt(b.dataset.hhCopy);
+      });
+      const _origRenderHome = window.__sg4dRenderHome;
+      window.__sg4dRenderHome = function() {
+        _origRenderHome();
+        if (hhInp && hhInp.value.trim()) runHomeSearch();
+      };
+
+      renderHome();
     })();
 </script>
 </body>
