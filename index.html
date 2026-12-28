@@ -1095,6 +1095,36 @@
     html.dark #paneHome .hh-recent-row.is-cur { background: rgba(59, 130, 246, 0.22); }
     #hhDrawSelect option { color: #0f172a; background: #ffffff; }
     #hhSearchDrawer.hidden { display: none !important; }
+    /* Pro Home Dashboard Upgrades */
+    #paneHome .hh-hit-flash {
+      animation: hhHitPulse 1.4s ease-out;
+    }
+    @keyframes hhHitPulse {
+      0%, 35% { box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.95); transform: scale(1.04); }
+      100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); transform: scale(1); }
+    }
+    #paneHome .hh-yr-pill {
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    html.dark #paneHome .hh-yr-pill {
+      border-color: rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      background: #0b1830;
+    }
+    #paneHome .hh-yr-pill.is-active {
+      background: #006ec7;
+      border-color: #006ec7;
+      color: #ffffff;
+    }
+
     #paneHome .hh-code {
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.04em;
@@ -1181,6 +1211,15 @@
             </div>
             <div id="hhDrawTitle" class="hidden"></div>
             <div id="hhDrawMeta" class="hidden"></div>
+            <!-- Micro Status Strip: Next Draw Countdown + Live Sync / Retry -->
+            <div class="flex items-center justify-between gap-2 pt-0.5 text-[10px] text-blue-100/90 font-semibold">
+              <div id="hhCountdownTxt" class="truncate">⏱ Next Draw: —</div>
+              <button id="hhSyncRetryBtn" type="button" class="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-blue-50 cursor-pointer active:scale-95 transition">
+                <span id="hhSyncDot" class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+                <span id="hhSyncStatusTxt">Built-in</span>
+                <span>↻</span>
+              </button>
+            </div>
           </div>
           <!-- Inline Search Results (opens directly beneath blue header) -->
           <div id="hhSearchResults" class="hidden p-3 space-y-2 border-b border-slate-200/70"></div>
@@ -1221,13 +1260,15 @@
           </div>
         </div>
 
-        <!-- Recent Draws List -->
-        <div class="hh-card rounded-3xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
+        <!-- Recent Draws List (Year Filters + Expandable) -->
+        <div class="hh-card rounded-3xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
             <h3 class="hh-title text-xs font-extrabold leading-relaxed py-0.5">မကြာသေးမီက ထွက်ဂဏန်းများ</h3>
-            <span id="hhCountBadge" class="hh-muted text-[10.5px] font-bold hh-code">0 draws</span>
+            <span id="hhCountBadge" class="hh-muted text-[10.5px] font-bold hh-code shrink-0">0 draws</span>
           </div>
+          <div id="hhYearFilters" class="flex flex-wrap gap-1.5"></div>
           <div id="hhRecentList" class="divide-y divide-slate-200/60"></div>
+          <button id="hhShowMoreBtn" type="button" class="hidden hh-navbtn w-full py-2 rounded-xl text-[11px] font-extrabold cursor-pointer active:scale-[0.99] transition"></button>
         </div>
       </div>
     </section>
@@ -3778,7 +3819,7 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
               : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">မထွက်သေး</span>`;
 
           const exRows = ex.slice(0, 5).map(h => `
-            <div class="flex items-center justify-between gap-2 text-[11px] py-1">
+            <div data-hh-jump="${h.date}" data-hh-code="${h.code}" class="flex items-center justify-between gap-2 text-[11px] py-1.5 px-1 rounded-lg hover:bg-blue-50/70 cursor-pointer">
               <div class="flex items-center gap-1.5 min-w-0">
                 ${tierBadgeHtml(h.tier)}
                 <span class="hh-code font-black hh-title">${h.code}</span>
@@ -3787,7 +3828,7 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
             </div>`).join("");
 
           const pmRows = pm.slice(0, 5).map(h => `
-            <div class="flex items-center justify-between gap-2 text-[11px] py-1">
+            <div data-hh-jump="${h.date}" data-hh-code="${h.code}" class="flex items-center justify-between gap-2 text-[11px] py-1.5 px-1 rounded-lg hover:bg-blue-50/70 cursor-pointer">
               <div class="flex items-center gap-1.5 min-w-0">
                 ${tierBadgeHtml(h.tier)}
                 <span class="hh-code font-extrabold hh-title">${h.code}</span>
@@ -3854,6 +3895,204 @@ const HTML_PAIR = "<!DOCTYPE html>\n<html lang=\"my\">\n<head>\n  <meta charset=
       };
 
       renderHome();
+
+      /* --- Pro Home Upgrades: Countdown, Sync Strip, Year Filter, Jump-to-Draw --- */
+      let recentLimit = 8;
+      let yearFilter = "ALL";
+      let flashCode = "";
+
+      function updateNextDrawCountdown() {
+        const el = document.getElementById("hhCountdownTxt");
+        if (!el) return;
+        // Convert current instant to Singapore Time (UTC+8, no DST)
+        const nowMs = Date.now();
+        const sgtOffset = 8 * 60 * 60 * 1000;
+        const sgtNow = new Date(nowMs + sgtOffset);
+        const drawDays = [0, 3, 6]; // Sun, Wed, Sat
+        let bestTargetMs = Infinity;
+        for (let add = 0; add <= 7; add++) {
+          const cand = new Date(Date.UTC(
+            sgtNow.getUTCFullYear(),
+            sgtNow.getUTCMonth(),
+            sgtNow.getUTCDate() + add,
+            18, 30, 0
+          ));
+          if (!drawDays.includes(cand.getUTCDay())) continue;
+          const targetUtcMs = cand.getTime() - sgtOffset;
+          if (targetUtcMs + 25 * 60 * 1000 > nowMs) {
+            bestTargetMs = targetUtcMs;
+            break;
+          }
+        }
+        if (!isFinite(bestTargetMs)) return;
+        const diff = bestTargetMs - nowMs;
+        if (diff <= 0) {
+          el.textContent = "🔴 LIVE DRAW (6:30 PM SGT)";
+          return;
+        }
+        const totalMin = Math.floor(diff / 60000);
+        const days = Math.floor(totalMin / 1440);
+        const hrs = Math.floor((totalMin % 1440) / 60);
+        const mins = totalMin % 60;
+        const tgtSgt = new Date(bestTargetMs + sgtOffset);
+        const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const monNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        const lbl = `${dayNames[tgtSgt.getUTCDay()]}, ${tgtSgt.getUTCDate()} ${monNames[tgtSgt.getUTCMonth()]}`;
+        const cd = days > 0 ? `${days}d ${hrs}h ${mins}m` : (hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`);
+        el.textContent = `⏱ ${lbl} · ${cd}`;
+      }
+
+      function updateHomeSyncStrip() {
+        const dot = document.getElementById("hhSyncDot");
+        const txt = document.getElementById("hhSyncStatusTxt");
+        if (!dot || !txt) return;
+        const fullCnt = Array.isArray(window.__sg4dFullDraws) ? window.__sg4dFullDraws.length : 0;
+        const topCnt = Array.isArray(window.__sg4dTop3Draws) ? window.__sg4dTop3Draws.length : 0;
+        if (fullCnt > 0 || topCnt > 0) {
+          dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+          const parts = [];
+          if (fullCnt > 0) parts.push(`${fullCnt} full`);
+          if (topCnt > 0) parts.push(`Top-3`);
+          txt.textContent = `Live · ${parts.join(" + ")}`;
+        } else {
+          dot.className = "w-1.5 h-1.5 rounded-full bg-amber-300";
+          txt.textContent = "Built-in";
+        }
+      }
+
+      function renderRecentPro(draws) {
+        const yrBox = document.getElementById("hhYearFilters");
+        const rec = document.getElementById("hhRecentList");
+        const moreBtn = document.getElementById("hhShowMoreBtn");
+        if (!rec) return;
+
+        const years = [...new Set(draws.map(d => (String(d.iso || d.date || "").match(/(\d{4})/) || [])[1]).filter(Boolean))];
+        if (yrBox) {
+          if (years.length <= 1) {
+            yrBox.innerHTML = "";
+          } else {
+            yrBox.innerHTML = ["ALL", ...years].map(y =>
+              `<button type="button" data-hh-yr="${y}" class="hh-yr-pill${yearFilter === y ? " is-active" : ""}">${y === "ALL" ? "All" : y}</button>`
+            ).join("");
+          }
+        }
+
+        const filtered = yearFilter === "ALL"
+          ? draws.map((d, idx) => ({ d, idx }))
+          : draws.map((d, idx) => ({ d, idx })).filter(x => String(x.d.iso || x.d.date || "").includes(yearFilter));
+
+        const shown = filtered.slice(0, recentLimit);
+        rec.innerHTML = shown.map(({ d: item, idx: i }) => {
+          const isCur = i === drawIdx;
+          const isFull = item.st.length === 10 && item.con.length === 10;
+          const qBadge = isFull ? `<span class="ml-1 px-1 py-0.5 rounded bg-blue-100 text-blue-800 text-[8.5px] font-black align-middle">23</span>` : "";
+          return `<button type="button" data-hh-idx="${i}" class="hh-recent-row ${isCur ? "is-cur" : ""} w-full py-2.5 px-2 flex items-center justify-between gap-2 text-left rounded-xl cursor-pointer">
+            <div class="hh-title text-xs font-bold truncate">${item.date}${item.drawNo ? ` <span class="hh-muted">#${item.drawNo.replace(/^#/, "")}</span>` : ""}${qBadge}</div>
+            <div class="flex items-center gap-1.5 shrink-0 hh-code text-xs font-black">
+              <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900">${item.n1 || "----"}</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-900">${item.n2 || "----"}</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900">${item.n3 || "----"}</span>
+            </div>
+          </button>`;
+        }).join("");
+
+        if (moreBtn) {
+          if (filtered.length > recentLimit) {
+            moreBtn.classList.remove("hidden");
+            moreBtn.textContent = `နောက်ထပ် ${filtered.length - recentLimit} ပွဲ ထပ်ကြည့်ရန်`;
+          } else if (recentLimit > 8 && filtered.length > 8) {
+            moreBtn.classList.remove("hidden");
+            moreBtn.textContent = `အတိုချုံးပြရန် (8 ပွဲ)`;
+          } else {
+            moreBtn.classList.add("hidden");
+          }
+        }
+      }
+
+      const _hhBaseRender = window.__sg4dRenderHome;
+      window.__sg4dRenderHome = function() {
+        _hhBaseRender();
+        const draws = normalizeDraws();
+        renderRecentPro(draws);
+        updateHomeSyncStrip();
+        updateNextDrawCountdown();
+        if (flashCode) {
+          const cardEl = document.getElementById("hhResultCard");
+          if (cardEl) {
+            cardEl.querySelectorAll("[data-hh-copy], #hh1stVal, #hh2ndVal, #hh3rdVal").forEach(el => {
+              if (el.textContent.trim() === flashCode) {
+                const target = el.closest("button") || el;
+                target.classList.remove("hh-hit-flash");
+                void target.offsetWidth;
+                target.classList.add("hh-hit-flash");
+              }
+            });
+          }
+          flashCode = "";
+        }
+      };
+
+      const yrBoxEl = document.getElementById("hhYearFilters");
+      if (yrBoxEl) yrBoxEl.addEventListener("click", e => {
+        const b = e.target.closest("[data-hh-yr]");
+        if (b) { yearFilter = b.dataset.hhYr; recentLimit = 8; renderRecentPro(normalizeDraws()); }
+      });
+
+      const moreBtnEl = document.getElementById("hhShowMoreBtn");
+      if (moreBtnEl) moreBtnEl.addEventListener("click", () => {
+        const draws = normalizeDraws();
+        recentLimit = recentLimit > 8 ? 8 : Math.max(draws.length, 50);
+        renderRecentPro(draws);
+      });
+
+      const syncRetryEl = document.getElementById("hhSyncRetryBtn");
+      if (syncRetryEl) syncRetryEl.addEventListener("click", async () => {
+        const txt = document.getElementById("hhSyncStatusTxt");
+        if (txt) txt.textContent = "Syncing...";
+        try {
+          await Promise.allSettled([
+            typeof loadRemoteFullResults === "function" ? loadRemoteFullResults() : Promise.resolve(),
+            typeof loadRemoteResults === "function" ? loadRemoteResults(true) : Promise.resolve()
+          ]);
+        } catch (e) {}
+        updateHomeSyncStrip();
+        if (typeof window.__sg4dRenderHome === "function") window.__sg4dRenderHome();
+      });
+
+      // Make search hit rows jump straight to that draw & flash winning number!
+      const sBoxEl = document.getElementById("hhSearchResults");
+      if (sBoxEl) sBoxEl.addEventListener("click", e => {
+        const jRow = e.target.closest("[data-hh-jump]");
+        if (!jRow) return;
+        const targetDate = jRow.dataset.hhJump;
+        const targetCode = jRow.dataset.hhCode || "";
+        const draws = normalizeDraws();
+        const foundIdx = draws.findIndex(d => (d.date === targetDate || d.iso === targetDate));
+        if (foundIdx !== -1) {
+          drawIdx = foundIdx;
+          flashCode = targetCode;
+          window.__sg4dRenderHome();
+          const rc = document.getElementById("hhResultCard");
+          if (rc) rc.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+
+      // Escape key clears/closes search drawer
+      const sInpEsc = document.getElementById("hhSearchInput");
+      const sDrwEsc = document.getElementById("hhSearchDrawer");
+      if (sInpEsc && sDrwEsc) sInpEsc.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          sInpEsc.value = "";
+          sDrwEsc.classList.add("hidden");
+          if (sBoxEl) { sBoxEl.classList.add("hidden"); sBoxEl.innerHTML = ""; }
+        }
+      });
+
+      updateNextDrawCountdown();
+      setInterval(updateNextDrawCountdown, 30000);
+      renderRecentPro(normalizeDraws());
+      updateHomeSyncStrip();
+
     })();
 </script>
 </body>
