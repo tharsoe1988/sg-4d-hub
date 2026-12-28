@@ -31,7 +31,11 @@ SG_4D_URLS = [
     "https://www.singaporepools.com.sg/en/product/sr/Pages/4d_results.aspx",
     "https://www.singaporepools.com.sg/DataFileArchive/Lottery/Output/fourd_result_top_draws_en.html",
 ]
-SG_TOTO_URL = "https://www.singaporepools.com.sg/en/product/sr/Pages/toto_results.aspx"
+SG_TOTO_URLS = [
+    "https://www.singaporepools.com.sg/en/product/pages/toto_results.aspx",
+    "https://www.singaporepools.com.sg/en/product/sr/Pages/toto_results.aspx",
+    "https://www.singaporepools.com.sg/DataFileArchive/Lottery/Output/toto_result_top_draws_en.html",
+]
 
 MONTHS = {
     "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
@@ -398,12 +402,21 @@ def main() -> int:
         print("::warning::[4D] Could not parse latest 4D draw from any endpoint — parser check needed.")
 
     try:
-        html_toto = fetch_html(SG_TOTO_URL)
-        parsed_toto = parse_toto_latest(html_toto)
-        if parsed_toto:
-            any_change |= merge_toto_record(args.file_toto, parsed_toto, args.dry_run)
+        best_toto = None
+        for toto_url in SG_TOTO_URLS:
+            try:
+                html_toto = fetch_html(toto_url)
+                cand = parse_toto_latest(html_toto)
+                if cand:
+                    print(f"[TOTO] Candidate {cand['iso']} from {toto_url}")
+                    if best_toto is None or cand["iso"] > best_toto["iso"]:
+                        best_toto = cand
+            except Exception as ue:
+                print(f"[TOTO] URL skipped ({toto_url}): {ue}")
+        if best_toto:
+            any_change |= merge_toto_record(args.file_toto, best_toto, args.dry_run)
         else:
-            print("::warning::[TOTO] Could not parse latest TOTO draw from Singapore Pools HTML — parser check needed.")
+            print("::warning::[TOTO] Could not parse latest TOTO draw from any Singapore Pools URL — parser check needed.")
     except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as e:
         print(f"::warning::[TOTO] Fetch skipped safely: {e}")
 

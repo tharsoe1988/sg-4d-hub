@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SG TOTO Engine" />
   <meta name="theme-color" content="#f1f5f9" />
   <title>SG TOTO Hub</title>
@@ -463,6 +463,99 @@
     body.theme-light textarea {
       border: 1px solid rgba(15, 23, 42, 0.14) !important;
       border-radius: 14px !important;
+    }
+
+    /* === GUARANTEED NO-SQUISH / NO-CLIP TOTO TAB BAR (iPhone Safari) === */
+    nav.tab-shell.toto-pill-bar {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 8px !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      scrollbar-width: none !important;
+      padding: 6px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    nav.tab-shell.toto-pill-bar::-webkit-scrollbar {
+      display: none !important;
+      height: 0 !important;
+    }
+    nav.tab-shell.toto-pill-bar > button.tab-btn {
+      flex: 0 0 auto !important;
+      flex-shrink: 0 !important;
+      width: auto !important;
+      min-width: max-content !important;
+      max-width: none !important;
+      height: 36px !important;
+      padding: 0 14px !important;
+      border-radius: 9999px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      white-space: nowrap !important;
+      overflow: visible !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      line-height: 1.2 !important;
+      box-sizing: border-box !important;
+    }
+    nav.tab-shell.toto-pill-bar > button.tab-btn > span {
+      white-space: nowrap !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+    nav.tab-shell.toto-pill-bar #watchlistBadge {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-width: 18px !important;
+      height: 18px !important;
+      padding: 0 5px !important;
+      font-size: 10px !important;
+      font-weight: 800 !important;
+      line-height: 1 !important;
+      border-radius: 9999px !important;
+      flex: 0 0 auto !important;
+      background: #0f172a !important;
+      color: #fde047 !important;
+      border: 1px solid rgba(253, 224, 71, 0.45) !important;
+    }
+    body.theme-light nav.tab-shell.toto-pill-bar > button.tab-btn.tab-btn-active,
+    body.theme-light nav.tab-shell.toto-pill-bar > button.tab-btn.tab-btn-active > span {
+      background-color: #0b2e59 !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+    }
+    body.theme-light nav.tab-shell.toto-pill-bar > button.tab-btn.tab-btn-active #watchlistBadge {
+      background: #fbbf24 !important;
+      color: #0f172a !important;
+      border-color: #fbbf24 !important;
+    }
+
+    /* === iPhone Safe-Area Fix: keep #totoStandaloneBar below status bar / Dynamic Island === */
+    #totoStandaloneBar {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 60 !important;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+      padding-bottom: 10px !important;
+      padding-left: calc(env(safe-area-inset-left, 0px) + 12px) !important;
+      padding-right: calc(env(safe-area-inset-right, 0px) + 12px) !important;
+      background: rgba(255, 255, 255, 0.94) !important;
+      backdrop-filter: blur(14px) !important;
+      -webkit-backdrop-filter: blur(14px) !important;
+    }
+    body:not(.theme-light) #totoStandaloneBar {
+      background: rgba(11, 27, 56, 0.94) !important;
+    }
+    body {
+      padding-bottom: env(safe-area-inset-bottom, 0px) !important;
     }
 </style>
 </head>
@@ -2123,7 +2216,7 @@ updateQuickSamples();
         if (location.protocol === 'file:') return false;
         if (refreshBtn) refreshBtn.classList.add('toto-spin');
         try {
-          const res = await fetch('./toto_results.json?t=' + Date.now(), { cache: 'no-store' });
+          const res = await (async()=>{for(const u of ['./toto_results.json?t='+Date.now(),'https://raw.githubusercontent.com/tharsoe1988/sg-4d-hub/main/toto_results.json?t='+Date.now()]){try{const r=await fetch(u,{cache:'no-store'});if(r.ok)return r;}catch(e){}}throw new Error('toto fetch failed');})();
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
