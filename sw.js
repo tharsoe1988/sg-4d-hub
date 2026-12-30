@@ -1,5 +1,5 @@
 // SG 4D & TOTO Hub — Service Worker v3 (Timeout-Safe Offline Pre-cache)
-const CACHE_NAME = "sg4d-hub-v4";
+const CACHE_NAME = "sg4d-hub-v8";
 const NETWORK_TIMEOUT_MS = 4500;
 
 const LOCAL_ASSETS = [
